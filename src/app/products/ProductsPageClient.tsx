@@ -127,8 +127,8 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
     </div>
   </>;
   return <main className="storefront catalog-view">
+    <SiteHeader activePage="products" categories={catalogCategories}/>
     <div className="store-shell">
-      <SiteHeader activePage="products" categories={catalogCategories}/>
       <nav className="catalog-breadcrumb" aria-label="Навигация по каталога">
         <Link href="/">Начало</Link><span>/</span><Link href="/products">Продукти</Link>
         {selected&&<><span>/</span><Link href={catalogHref(selected,"",brand,search)}>{selected}</Link></>}

@@ -42,8 +42,8 @@ export default function LegalPageLayout({
 }: LegalPageLayoutProps) {
   return (
     <main className="min-h-screen bg-[#05070d] text-white">
-      <section className="mx-auto max-w-7xl px-5 py-6 md:px-8">
-        <SiteHeader />
+      <SiteHeader />
+      <section className="mx-auto max-w-7xl px-5 pb-6 md:px-8">
 
         <section className="py-10 md:py-16">
           <div className="rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/40 to-black p-7 md:p-12">

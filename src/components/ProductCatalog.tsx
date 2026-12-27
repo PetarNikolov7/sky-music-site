@@ -189,8 +189,8 @@ export default function ProductCatalog({ products }: ProductCatalogProps) {
 
   return (
     <main className="min-h-screen bg-[#05070d] text-white">
-      <section className="mx-auto max-w-7xl px-5 py-6 md:px-8">
-        <SiteHeader activePage="home" />
+      <SiteHeader activePage="home" />
+      <section className="mx-auto max-w-7xl px-5 pb-6 md:px-8">
 
         <HomeBannerSlideshow />
 

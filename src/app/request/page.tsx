@@ -477,8 +477,8 @@ function RequestPageContent() {
 
   return (
     <main className="min-h-screen bg-[#05070d] text-white">
-      <section className="mx-auto max-w-7xl px-5 py-6 md:px-8">
-        <SiteHeader activePage="request" />
+      <SiteHeader activePage="request" />
+      <section className="mx-auto max-w-7xl px-5 pb-6 md:px-8">
 
         <section className="grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div className="lg:sticky lg:top-24">

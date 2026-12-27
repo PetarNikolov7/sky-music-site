@@ -73,8 +73,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const images = product.images.length ? product.images : product.image ? [product.image] : [];
 
   return <main className="storefront product-view">
+    <SiteHeader activePage="products"/>
     <div className="store-shell">
-      <SiteHeader activePage="products"/>
       <nav className="catalog-breadcrumb" aria-label="Навигация по продуктите">
         <Link href="/">Начало</Link><span>/</span><Link href="/products">Продукти</Link><span>/</span>
         <Link href={makeCategoryLink(product.category)}>{product.category}</Link><span>/</span>

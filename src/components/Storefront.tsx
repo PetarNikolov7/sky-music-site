@@ -32,8 +32,8 @@ export default function Storefront({products,categories}:{products:CatalogProduc
   const featured=[...products.filter(p=>p.featured),...products.filter(p=>!p.featured)].slice(0,8);
   const brands=Array.from(new Set(products.map(p=>p.brand).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"bg"));
   return <main className="storefront">
+    <SiteHeader categories={categories.length?categories:undefined}/>
     <div className="store-shell">
-      <SiteHeader categories={categories.length?categories:undefined}/>
       <form className="store-search" action="/products" role="search">
         <label htmlFor="store-query">Търси в каталога</label>
         <input id="store-query" name="q" type="search" placeholder="Инструмент, модел или марка" required maxLength={120}/>

@@ -32,10 +32,6 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
     null,
   );
 
-  const hoveredCategory = categories.find(
-    (category) => category.name === hoveredCategoryName,
-  );
-
   useEffect(() => {
     if (!mobileMenuOpen) {
       return;
@@ -99,8 +95,8 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
 
   return (
     <>
-      <header className="sticky top-0 z-50 -mx-5 border-b border-white/10 bg-[#05070d]/95 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+      <header className="site-header sticky top-0 z-50 border-b border-white/10 py-4">
+        <div className="site-header-inner mx-auto flex items-center justify-between gap-4">
           <Link
             href="/"
             onClick={closeMobileMenu}
@@ -137,10 +133,20 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
               className="relative"
               onMouseEnter={() => setProductsMenuOpen(true)}
               onMouseLeave={closeProductsMenu}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) closeProductsMenu();
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.currentTarget.querySelector<HTMLAnchorElement>("a")?.focus();
+                  closeProductsMenu();
+                }
+              }}
             >
               <Link
                 href="/products"
                 onFocus={() => setProductsMenuOpen(true)}
+                aria-expanded={productsMenuOpen}
                 className={`flex items-center gap-2 ${navigationClass(
                   activePage === "products" || productsMenuOpen,
                 )}`}
@@ -157,90 +163,53 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
               </Link>
 
               <div
+                inert={!productsMenuOpen}
                 className={`absolute left-1/2 top-full -translate-x-1/2 pt-5 transition duration-200 ${
                   productsMenuOpen
                     ? "pointer-events-auto translate-y-0 opacity-100"
                     : "pointer-events-none -translate-y-2 opacity-0"
                 }`}
               >
-                <div className="relative w-[275px] rounded-[1.6rem] border border-white/10 bg-[#090e18]/98 p-4 shadow-2xl shadow-black/60 backdrop-blur-xl">
-                  <div className="border-b border-white/10 px-2 pb-4">
-                    <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-                      Продукти
-                    </p>
-
-                    <p className="mt-2 text-sm text-slate-400">
-                      Изберете категория
-                    </p>
-                  </div>
-
-                  <div className="mt-3 grid gap-1">
+                <div className="w-[320px] max-h-[calc(100dvh-110px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#090e18] p-3 shadow-2xl shadow-black/30">
+                  <div className="grid gap-1" aria-label="Категории в каталога">
                     {categories.map((category) => {
                       const active = category.name === hoveredCategoryName;
-
                       return (
-                        <Link
-                          key={category.name}
-                          href={makeCategoryLink(category.name)}
-                          onMouseEnter={() =>
-                            setHoveredCategoryName(category.name)
-                          }
-                          onFocus={() => setHoveredCategoryName(category.name)}
-                          className={
-                            active
-                              ? "flex items-center justify-between rounded-xl bg-sky-400 px-3 py-2.5 text-sm font-black text-black"
-                              : "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"
-                          }
-                        >
-                          {category.name}
-
-                          <span
-                            className={active ? "text-black" : "text-slate-600"}
+                        <div key={category.name}>
+                          <Link
+                            href={makeCategoryLink(category.name)}
+                            onMouseEnter={() => setHoveredCategoryName(category.name)}
+                            onFocus={() => setHoveredCategoryName(category.name)}
+                            onClick={closeProductsMenu}
+                            aria-expanded={active}
+                            className={active
+                              ? "flex items-center justify-between rounded-xl bg-sky-400 px-3 py-2.5 text-sm font-bold text-black"
+                              : "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"}
                           >
-                            ›
-                          </span>
-                        </Link>
+                            {category.name}
+                            <span aria-hidden>{active ? "▾" : "›"}</span>
+                          </Link>
+                          {active && category.subcategories.length > 0 && (
+                            <div className="mt-1 mb-2 grid gap-0.5 border-l border-sky-400/40 pl-3 ml-3" data-category-submenu={category.name}>
+                              {category.subcategories.map((subcategory) => (
+                                <Link
+                                  key={subcategory}
+                                  href={makeSubcategoryLink(category.name, subcategory)}
+                                  onClick={closeProductsMenu}
+                                  className="rounded-lg px-2 py-2 text-sm leading-5 text-slate-300 transition hover:bg-white/10 hover:text-sky-200"
+                                >
+                                  {subcategory}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
-
-                  <Link
-                    href="/products"
-                    className="mt-4 block rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10"
-                  >
+                  <Link href="/products" onClick={closeProductsMenu} className="mt-3 block rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10">
                     Всички категории →
                   </Link>
-
-                  {hoveredCategory && (
-                    <div className="absolute left-full top-0 pl-3">
-                      <div className="w-[385px] rounded-[1.6rem] border border-white/10 bg-[#090e18]/98 p-5 shadow-2xl shadow-black/60 backdrop-blur-xl">
-                        <div className="border-b border-white/10 pb-4">
-                          <p className="text-xs font-black uppercase tracking-[0.28em] text-slate-500">
-                            Категория
-                          </p>
-
-                          <p className="mt-2 text-xl font-black text-white">
-                            {hoveredCategory.name}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1">
-                          {hoveredCategory.subcategories.map((subcategory) => (
-                            <Link
-                              key={subcategory}
-                              href={makeSubcategoryLink(
-                                hoveredCategory.name,
-                                subcategory,
-                              )}
-                              className="rounded-lg px-2 py-2 text-sm leading-5 text-slate-400 transition hover:bg-white/5 hover:text-sky-200"
-                            >
-                              {subcategory}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
