@@ -278,16 +278,30 @@ a {
 }
 
 /* Shared storefront navigation and contact widget. */
-.header-catalog-dropdown{width:320px;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #dfe5ef;border-radius:12px;background:#fff;color:#10203a;padding:10px;box-shadow:0 12px 32px #10203a26;text-align:left}
-.header-category-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:7px;color:#10203a;font-size:14px;font-weight:650;line-height:1.35;transition:background .16s,color .16s}
-.header-category-link>span{flex:none;color:#62718a;font-size:16px;line-height:1}
-.header-category-link:hover,.header-category-link.is-active,.header-category-link:focus-visible{background:#e8efff;color:#174de9}
-.header-category-link.is-active>span{color:#174de9}
-.header-category-children{display:grid;gap:2px;margin:4px 0 8px 14px;padding-left:9px;border-left:2px solid #d9e4fc}
-.header-subcategory-link{display:block;color:#42516d;border-radius:6px;padding:8px 10px;font-size:13px;font-weight:500;line-height:1.45;overflow-wrap:anywhere;transition:background .16s,color .16s}
+/* One continuous hover surface from the trigger through both menu columns.
+   Only the inner subcategory list scrolls; changing categories never changes panel size. */
+.header-menu-bridge{position:absolute;left:50%;top:100%;transform:translateX(-50%);padding-top:16px;width:660px;max-width:calc(100vw - 32px);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .15s,visibility .15s}
+.header-menu-bridge.is-open{pointer-events:auto;visibility:visible;opacity:1}
+.header-catalog-dropdown{display:grid;grid-template-columns:210px minmax(0,1fr);height:460px;max-height:calc(100dvh - 100px);overflow:hidden;border:1px solid #dfe5ef;border-radius:12px;background:#fff;color:#10203a;box-shadow:0 12px 32px #10203a26;text-align:left}
+.header-menu-categories{display:flex;flex-direction:column;min-height:0;background:#f7f9fc;border-right:1px solid #e0e6f0;padding:10px}
+.header-menu-category-list{display:grid;align-content:start;gap:3px;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain}
+.header-category-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:7px;color:#10203a;font-size:14px;font-weight:650;line-height:1.35;transition:background .16s,color .16s}
+.header-category-link>span{flex:none;color:#62718a;font-size:17px;line-height:1}
+.header-category-link:hover,.header-category-link:focus-visible{background:#e8efff;color:#174de9}
+.header-category-link.is-active{background:#174de9;color:white}
+.header-category-link.is-active>span{color:white}
+.header-all-categories{display:block;flex:none;margin-top:8px;padding:12px 8px;text-align:center;border-top:1px solid #e0e6f0;color:#174de9;font-weight:700;font-size:13px;border-radius:6px}
+.header-all-categories:hover{background:#edf3ff}
+.header-menu-subcategories{display:flex;flex-direction:column;min-width:0;min-height:0;padding:15px 16px 12px}
+.header-menu-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;border-bottom:1px solid #e0e6f0;padding:0 4px 12px;margin-bottom:8px}
+.header-menu-panel-heading h2{color:#10203a;font-size:18px;font-weight:750;line-height:1.25}
+.header-category-all{font-size:13px;color:#174de9;font-weight:700;white-space:nowrap;padding:4px 2px}
+.header-category-all:hover{text-decoration:underline}
+.header-menu-subcategory-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px 6px;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;animation:header-subcategories-in .14s ease-out}
+.header-subcategory-link{display:flex;align-items:center;color:#42516d;border-radius:6px;padding:9px 10px;font-size:13px;font-weight:550;line-height:1.4;overflow-wrap:anywhere;transition:background .16s,color .16s}
 .header-subcategory-link:hover,.header-subcategory-link:focus-visible{background:#edf3ff;color:#174de9}
-.header-all-categories{display:block;margin-top:8px;padding:11px 12px;text-align:center;border-top:1px solid #e0e6f0;color:#174de9;font-weight:700;font-size:13px}
-.header-all-categories:hover{background:#f4f7fc;border-radius:6px}
+@keyframes header-subcategories-in{from{opacity:.5}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.header-menu-bridge,.header-menu-subcategory-list,.header-category-link,.header-subcategory-link{animation:none;transition:none}}
 .contact-chat{position:fixed;right:clamp(16px,2.4vw,28px);bottom:max(18px,env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#10203a}
 .contact-chat :is(button,a,h2,p){font-family:inherit;letter-spacing:normal}
 .contact-chat svg{width:24px;height:24px;flex-shrink:0}

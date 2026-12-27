@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { catalogCategories } from "@/data/products";
 
 type SiteHeaderProps = {
@@ -25,6 +25,19 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
   const [hoveredCategoryName, setHoveredCategoryName] = useState<string | null>(
     null,
   );
+
+  const desktopMenuRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const categoryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeCategory = categories.find((category) => category.name === hoveredCategoryName) ?? categories[0];
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+      if (categoryTimer.current !== null) clearTimeout(categoryTimer.current);
+    };
+  }, []);
+
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
@@ -60,9 +73,68 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
       : "text-slate-300 transition hover:text-white";
   }
 
-  function closeProductsMenu() {
+  const cancelMenuClose = useCallback(() => {
+    if (closeTimer.current !== null) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }, []);
+
+  const cancelCategorySwitch = useCallback(() => {
+    if (categoryTimer.current !== null) {
+      clearTimeout(categoryTimer.current);
+      categoryTimer.current = null;
+    }
+  }, []);
+
+  function openProductsMenu() {
+    cancelMenuClose();
+    setProductsMenuOpen(true);
+  }
+
+  const closeProductsMenu = useCallback(() => {
+    cancelMenuClose();
+    cancelCategorySwitch();
     setProductsMenuOpen(false);
     setHoveredCategoryName(null);
+  }, [cancelMenuClose, cancelCategorySwitch]);
+
+  useEffect(() => {
+    if (!productsMenuOpen) return;
+
+    function handleOutsidePointer(event: PointerEvent) {
+      if (!desktopMenuRef.current?.contains(event.target as Node)) {
+        closeProductsMenu();
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsidePointer);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointer);
+  }, [productsMenuOpen, closeProductsMenu]);
+
+
+  function scheduleMenuClose() {
+    cancelMenuClose();
+    cancelCategorySwitch();
+    closeTimer.current = setTimeout(() => {
+      closeTimer.current = null;
+      if (!desktopMenuRef.current?.contains(document.activeElement)) {
+        closeProductsMenu();
+      }
+    }, 250);
+  }
+
+  function previewCategory(categoryName: string) {
+    cancelCategorySwitch();
+    categoryTimer.current = setTimeout(() => {
+      categoryTimer.current = null;
+      setHoveredCategoryName(categoryName);
+    }, 150);
+  }
+
+  function selectCategory(categoryName: string) {
+    cancelCategorySwitch();
+    setHoveredCategoryName(categoryName);
   }
 
   function closeMobileMenu() {
@@ -130,9 +202,10 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
             </Link>
 
             <div
+              ref={desktopMenuRef}
               className="relative"
-              onMouseEnter={() => setProductsMenuOpen(true)}
-              onMouseLeave={closeProductsMenu}
+              onMouseEnter={openProductsMenu}
+              onMouseLeave={scheduleMenuClose}
               onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) closeProductsMenu();
               }}
@@ -145,8 +218,10 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
             >
               <Link
                 href="/products"
-                onFocus={() => setProductsMenuOpen(true)}
+                onFocus={openProductsMenu}
+                onClick={closeProductsMenu}
                 aria-expanded={productsMenuOpen}
+                aria-controls="header-catalog-menu"
                 className={`flex items-center gap-2 ${navigationClass(
                   activePage === "products" || productsMenuOpen,
                 )}`}
@@ -163,53 +238,79 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
               </Link>
 
               <div
+                id="header-catalog-menu"
                 inert={!productsMenuOpen}
-                className={`absolute left-1/2 top-full -translate-x-1/2 pt-5 transition duration-200 ${
-                  productsMenuOpen
-                    ? "pointer-events-auto translate-y-0 opacity-100"
-                    : "pointer-events-none -translate-y-2 opacity-0"
-                }`}
+                className={`header-menu-bridge ${productsMenuOpen ? "is-open" : ""}`}
               >
                 <div className="header-catalog-dropdown">
-                  <div className="grid gap-1" aria-label="Категории в каталога">
-                    {categories.map((category) => {
-                      const active = category.name === hoveredCategoryName;
-                      return (
-                        <div key={category.name}>
+                  <div className="header-menu-categories" aria-label="Категории в каталога">
+                    <div className="header-menu-category-list">
+                      {categories.map((category) => {
+                        const active = category.name === activeCategory?.name;
+                        return (
                           <Link
+                            key={category.name}
                             href={makeCategoryLink(category.name)}
-                            onMouseEnter={() => setHoveredCategoryName(category.name)}
-                            onFocus={() => setHoveredCategoryName(category.name)}
+                            onMouseEnter={() => previewCategory(category.name)}
+                            onMouseLeave={cancelCategorySwitch}
+                            onFocus={() => selectCategory(category.name)}
                             onClick={closeProductsMenu}
+                            onKeyDown={(event) => {
+                              if (event.key === "ArrowRight") {
+                                event.preventDefault();
+                                const firstSubcategory = desktopMenuRef.current?.querySelector<HTMLAnchorElement>(".header-menu-subcategory-list a");
+                                (firstSubcategory ?? desktopMenuRef.current?.querySelector<HTMLAnchorElement>(".header-category-all"))?.focus();
+                              }
+                            }}
                             aria-expanded={active}
-                            className={active
-                              ? "header-category-link is-active"
-                              : "header-category-link"}
+                            aria-controls="header-subcategory-panel"
+                            className={active ? "header-category-link is-active" : "header-category-link"}
                           >
                             {category.name}
-                            <span aria-hidden>{active ? "▾" : "›"}</span>
+                            <span aria-hidden>›</span>
                           </Link>
-                          {active && category.subcategories.length > 0 && (
-                            <div className="header-category-children" data-category-submenu={category.name}>
-                              {category.subcategories.map((subcategory) => (
-                                <Link
-                                  key={subcategory}
-                                  href={makeSubcategoryLink(category.name, subcategory)}
-                                  onClick={closeProductsMenu}
-                                  className="header-subcategory-link"
-                                >
-                                  {subcategory}
-                                </Link>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
+                    <Link href="/products" onClick={closeProductsMenu} className="header-all-categories">
+                      Всички категории →
+                    </Link>
                   </div>
-                  <Link href="/products" onClick={closeProductsMenu} className="header-all-categories">
-                    Всички категории →
-                  </Link>
+                  <section
+                    id="header-subcategory-panel"
+                    className="header-menu-subcategories"
+                    aria-label={activeCategory?.name ?? "Подкатегории"}
+                    onMouseEnter={cancelCategorySwitch}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowLeft") {
+                        event.preventDefault();
+                        desktopMenuRef.current?.querySelector<HTMLAnchorElement>(".header-category-link.is-active")?.focus();
+                      }
+                    }}
+                  >
+                    {activeCategory && (
+                      <>
+                        <div className="header-menu-panel-heading">
+                          <h2>{activeCategory.name}</h2>
+                          <Link href={makeCategoryLink(activeCategory.name)} onClick={closeProductsMenu} className="header-category-all">
+                            Виж всички →
+                          </Link>
+                        </div>
+                        <div key={activeCategory.name} className="header-menu-subcategory-list" data-category-submenu={activeCategory.name}>
+                          {activeCategory.subcategories.map((subcategory) => (
+                            <Link
+                              key={subcategory}
+                              href={makeSubcategoryLink(activeCategory.name, subcategory)}
+                              onClick={closeProductsMenu}
+                              className="header-subcategory-link"
+                            >
+                              {subcategory}
+                            </Link>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </section>
                 </div>
               </div>
             </div>
