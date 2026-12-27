@@ -19,7 +19,7 @@ const slides = [
 ];
 const categoryLink = (name:string, sub?:string) => "/products?" + new URLSearchParams({category:name,...(sub?{subcategory:sub}:{})}).toString();
 
-export default function Storefront({products,categories}:{products:CatalogProduct[],categories:CatalogCategory[]}) {
+export default function Storefront({products,categories,brands}:{products:CatalogProduct[],categories:CatalogCategory[],brands:string[]}) {
   const [active,setActive] = useState(0);
   const [paused,setPaused] = useState(false);
   const [hovering,setHovering] = useState(false);
@@ -29,8 +29,7 @@ export default function Storefront({products,categories}:{products:CatalogProduc
     return ()=>window.clearInterval(id);
   },[paused,hovering,active]);
 
-  const featured=[...products.filter(p=>p.featured),...products.filter(p=>!p.featured)].slice(0,8);
-  const brands=Array.from(new Set(products.map(p=>p.brand).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"bg"));
+  const featured=products;
   return <main className="storefront">
     <SiteHeader categories={categories.length?categories:undefined}/>
     <div className="store-shell">
@@ -71,7 +70,7 @@ export default function Storefront({products,categories}:{products:CatalogProduc
           {featured.map(p=><Link key={p.id} href={"/products/"+encodeURIComponent(p.id)} className="store-product">
             <div className="store-product-image">{p.image?<Image src={p.image} alt={p.name} fill sizes="(max-width: 680px) 46vw, (max-width: 1000px) 33vw, 24vw"/>:<span>SKY MUSIC BG</span>}</div>
             <p>{p.brand}</p><h3>{p.name}</h3>
-            <div className="store-price">{p.price}<span aria-hidden>↗</span></div>
+            <div className="store-price">{p.price}</div>
           </Link>)}
         </div>:<p className="store-empty">Разгледай категориите или се свържи с нас за актуалните предложения.</p>}
       </section>

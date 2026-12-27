@@ -111,6 +111,13 @@ const productSelect = `
   product_specs(label, value, sort_order)
 `;
 
+// Home cards do not need descriptions, galleries or technical specifications.
+const homeProductSelect = `
+  id, slug, sku, name, price_amount, currency, stock_status, is_featured, badges,
+  brands(name), categories(name), subcategories(name),
+  product_images(storage_path, alt_text, sort_order, is_primary)
+`;
+
 function getRelationName(value: RelationName) {
   if (Array.isArray(value)) {
     return value[0]?.name ?? "";
@@ -261,8 +268,19 @@ function normalizeProduct(product: RawProduct): CatalogProduct {
   };
 }
 
-export async function getPublishedCatalogData(): Promise<PublishedCatalogData> {
+export async function getPublishedCatalogData(mode: "full" | "listing" | "home" = "full"): Promise<PublishedCatalogData> {
   const supabase = await createClient();
+  const productsQuery = supabase.from("products")
+    .select(mode === "home" ? homeProductSelect : productSelect)
+    .eq("is_published", true)
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: true });
+  if (mode !== "full") {
+    // Only the cover is used by cards; preserve full galleries on detail/admin.
+    productsQuery.order("is_primary", { referencedTable: "product_images", ascending: false })
+      .order("sort_order", { referencedTable: "product_images", ascending: true })
+      .limit(1, { referencedTable: "product_images" });
+  }
 
   const [
     categoriesResult,
@@ -290,11 +308,7 @@ export async function getPublishedCatalogData(): Promise<PublishedCatalogData> {
       .eq("is_active", true)
       .order("name", { ascending: true }),
 
-    supabase
-      .from("products")
-      .select(productSelect)
-      .eq("is_published", true)
-      .order("updated_at", { ascending: false }),
+    productsQuery,
   ]);
 
   if (categoriesResult.error) {

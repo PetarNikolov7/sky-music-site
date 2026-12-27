@@ -14,7 +14,7 @@ export default async function ProductsPage() {
   let catalogData;
 
   try {
-    catalogData = await getPublishedCatalogData();
+    catalogData = await getPublishedCatalogData("listing");
   } catch (error) {
     console.error("Failed to load Supabase public products catalog.", error);
     catalogData = {

@@ -20,12 +20,15 @@ export default async function HomePage() {
     [];
 
   try {
-    const catalogData = await getPublishedCatalogData();
+    const catalogData = await getPublishedCatalogData("home");
     products = catalogData.products;
     categories = catalogData.catalogCategories;
   } catch (error) {
     console.error("Failed to load Supabase homepage products.", error);
   }
 
-  return <Storefront products={products} categories={categories} />;
+  // The storefront renders eight cards, not the entire catalogue in the browser.
+  const featured = [...products.filter(p => p.featured), ...products.filter(p => !p.featured)].slice(0, 8);
+  const brands = Array.from(new Set(products.map(p => p.brand).filter(Boolean))).sort((a,b) => a.localeCompare(b,"bg"));
+  return <Storefront products={featured} categories={categories} brands={brands} />;
 }

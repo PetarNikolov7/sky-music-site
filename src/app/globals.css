@@ -107,7 +107,6 @@ a {
 .store-product p{color:#65718a;font-size:13px}
 .store-product h3{font-weight:650;line-height:1.4;overflow-wrap:anywhere;flex:1}
 .store-price{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:17px;font-weight:700;padding-top:6px}
-.store-price span{color:#174de9}
 .store-empty{padding:25px;background:#f3f6fb;border-radius:10px;color:#42516d}
 .store-band{margin-top:52px;display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;background:#10203a;color:#fff;align-items:center}
 .store-band img{width:100%;height:100%;object-fit:cover}
