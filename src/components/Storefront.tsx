@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import BrandGrid from "@/components/BrandGrid";
+import BrandMarquee from "@/components/BrandMarquee";
 import type { CatalogProduct, CatalogCategory } from "@/lib/catalog/supabaseCatalog";
 
 const departments = [
@@ -62,6 +63,7 @@ export default function Storefront({products,categories,brands}:{products:Catalo
           <button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?"Пусни слайдовете":"Спри слайдовете"}>{paused?"▶":"Ⅱ"}</button>
         </div>
       </section>
+      <BrandMarquee brands={brands}/>
       <section className="store-categories" aria-label="Разгледай категории">
         {departments.map(([name,file])=><Link key={name} href={categoryLink(name)}><Image src={"/categories/"+file+".webp"} alt="" width={300} height={180}/><span>{name}</span></Link>)}
       </section>

@@ -296,3 +296,18 @@ export const brandLogoSources = [
   }
 ] as const;
 export const brandLogoIndex = new Map<string, number>(brandLogoSources.map(({ name, index }) => [name.toLowerCase(), index]));
+
+export const featuredBrands = [
+  "Yamaha", "Korg", "Roland", "Kurzweil", "AKG", "Shure", "RØDE", "Wharfedale",
+  "Alesis", "Pearl", "Aria", "PRS Guitars", "Line 6", "FBT", "Mackie", "Midas",
+  "Moog", "Presonus", "Universal Audio", "RCF", "Fishman", "Vandoren", "GEWA", "Bespeco",
+];
+
+export const brandDisplayPriority = new Map(featuredBrands.map((name, index) => [name.toLowerCase(), index]));
+
+export function brandLogoStyle(index: number) {
+  return {
+    backgroundSize: `${BRAND_LOGO_COLUMNS * 100}% ${BRAND_LOGO_ROWS * 100}%`,
+    backgroundPosition: `${index % BRAND_LOGO_COLUMNS * 100 / Math.max(1, BRAND_LOGO_COLUMNS - 1)}% ${Math.floor(index / BRAND_LOGO_COLUMNS) * 100 / Math.max(1, BRAND_LOGO_ROWS - 1)}%`,
+  };
+}

@@ -92,6 +92,21 @@ a {
 .store-slide-controls button{width:32px;height:34px;display:grid;place-items:center}
 .store-slide-controls button span{width:20px;height:4px;border-radius:8px;background:#9cacc6}
 .store-slide-controls button[aria-pressed=true] span{background:#174de9}
+/* Continuous decorative brand strip, sharing the existing local logo atlas. */
+.store-brand-marquee{position:relative;isolation:isolate;overflow:hidden;background:#f3f5f7;border:1px solid #e8ebef;border-radius:10px;margin-top:14px;min-height:76px;display:flex;align-items:center;user-select:none;pointer-events:none}
+.store-brand-marquee::before,.store-brand-marquee::after{content:"";position:absolute;inset-block:0;width:clamp(16px,4vw,48px);z-index:1;pointer-events:none}
+.store-brand-marquee::before{left:0;background:linear-gradient(to right,#f3f5f7,transparent)}
+.store-brand-marquee::after{right:0;background:linear-gradient(to left,#f3f5f7,transparent)}
+.store-brand-marquee-track{display:flex;flex:none;width:max-content;mix-blend-mode:multiply;animation:store-brand-marquee-scroll 58s linear infinite}
+.store-brand-marquee-group{display:flex;align-items:center;flex:none}
+.store-brand-marquee-item{display:grid;place-items:center;flex:0 0 160px;width:160px;padding:8px 18px}
+.store-brand-marquee-item .store-brand-logo{width:124px;max-width:100%}
+.store-brand-marquee.is-static .store-brand-marquee-track{animation:none}
+.store-brand-marquee.is-static .store-brand-marquee-group{justify-content:center;flex-wrap:wrap;width:100%}
+.store-brand-marquee.is-static .store-brand-marquee-track{width:100%;justify-content:center}
+@keyframes store-brand-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:640px){.store-brand-marquee{min-height:64px;margin-top:12px}.store-brand-marquee-item{flex-basis:120px;width:120px;padding:7px 12px}.store-brand-marquee-item .store-brand-logo{width:96px}}
+@media(prefers-reduced-motion:reduce){.store-brand-marquee-track{animation:none;transform:none}.store-brand-marquee-group+ .store-brand-marquee-group{display:none}}
 .store-categories{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin:26px 0 52px}
 .store-categories a{text-align:center;font-size:14px;font-weight:600}
 .store-categories img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:10px;margin-bottom:10px;transition:transform .25s}

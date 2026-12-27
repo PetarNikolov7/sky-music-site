@@ -3,25 +3,19 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import {
-  BRAND_LOGO_COLUMNS,
-  BRAND_LOGO_ROWS,
+  brandDisplayPriority,
   brandLogoIndex,
+  brandLogoStyle,
 } from "@/data/brandLogos";
 
-const featuredBrands = [
-  "Yamaha", "Korg", "Roland", "Kurzweil", "AKG", "Shure", "RØDE", "Wharfedale",
-  "Alesis", "Pearl", "Aria", "PRS Guitars", "Line 6", "FBT", "Mackie", "Midas",
-  "Moog", "Presonus", "Universal Audio", "RCF", "Fishman", "Vandoren", "GEWA", "Bespeco",
-];
 
-const priority = new Map(featuredBrands.map((name, index) => [name.toLowerCase(), index]));
 const PREVIEW_COUNT = 24;
 
 export default function BrandGrid({ brands }: { brands: string[] }) {
   const [expanded, setExpanded] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const ordered = [...brands].sort((a, b) => {
-    const rank = (name: string) => priority.get(name.toLowerCase()) ?? (brandLogoIndex.has(name.toLowerCase()) ? 100 : 200);
+    const rank = (name: string) => brandDisplayPriority.get(name.toLowerCase()) ?? (brandLogoIndex.has(name.toLowerCase()) ? 100 : 200);
     return rank(a) - rank(b) || a.localeCompare(b, "bg");
   });
 
@@ -54,10 +48,7 @@ export default function BrandGrid({ brands }: { brands: string[] }) {
                 <span
                   className="store-brand-logo"
                   aria-hidden="true"
-                  style={{
-                    backgroundSize: `${BRAND_LOGO_COLUMNS * 100}% ${BRAND_LOGO_ROWS * 100}%`,
-                    backgroundPosition: `${index % BRAND_LOGO_COLUMNS * 100 / Math.max(1, BRAND_LOGO_COLUMNS - 1)}% ${Math.floor(index / BRAND_LOGO_COLUMNS) * 100 / Math.max(1, BRAND_LOGO_ROWS - 1)}%`,
-                  }}
+                  style={brandLogoStyle(index)}
                 />
               ) : (
                 <span className="store-brand-name">{brand}</span>
