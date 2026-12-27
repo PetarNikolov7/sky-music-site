@@ -31,7 +31,7 @@ const legalLinks = [
     href: "/terms",
   },
   {
-    label: "Политика за поверителност",
+    label: "Политика за поверителност (GDPR)",
     href: "/privacy",
   },
   {

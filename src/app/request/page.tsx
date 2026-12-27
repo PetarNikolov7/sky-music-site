@@ -812,6 +812,8 @@ function RequestPageContent() {
                                 <p className="mt-2 text-sm leading-6 text-slate-700">
                                   Отворете официалната карта, изберете офис и
                                   той ще се попълни автоматично в заявката.
+                                  Картата е външна услуга на куриера и може
+                                  да поиска достъп до местоположението Ви.
                                 </p>
                               </div>
 
@@ -860,6 +862,8 @@ function RequestPageContent() {
                                 <p className="mt-2 text-sm leading-6 text-slate-700">
                                   Отворете официалната карта на Спиди, изберете
                                   офис и той ще се попълни автоматично в заявката.
+                                  Картата е външна услуга на куриера и може
+                                  да поиска достъп до местоположението Ви.
                                 </p>
                               </div>
 
@@ -977,6 +981,19 @@ function RequestPageContent() {
                       </div>
                     )}
 
+                    <p className="px-2 text-xs leading-6 text-slate-600">
+                      Скаймюзик БГ ЕООД използва въведените данни за
+                      обработване на заявката, връзка с Вас и изпълнение на
+                      потвърдената поръчка. Повече за съхранението и правата
+                      Ви:{" "}
+                      <a
+                        href="/privacy"
+                        className="font-bold text-[#174de9] transition hover:text-blue-800"
+                      >
+                        Политика за поверителност (GDPR)
+                      </a>.
+                    </p>
+
                     <button
                       type="submit"
                       disabled={isSending}
@@ -995,13 +1012,6 @@ function RequestPageContent() {
                         className="font-bold text-[#174de9] transition hover:text-blue-800"
                       >
                         Общите условия
-                      </a>
-                      ,{" "}
-                      <a
-                        href="/privacy"
-                        className="font-bold text-[#174de9] transition hover:text-blue-800"
-                      >
-                        Политиката за поверителност
                       </a>{" "}
                       и условията за{" "}
                       <a

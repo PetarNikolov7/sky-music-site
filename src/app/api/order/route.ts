@@ -202,7 +202,7 @@ async function createOrderRecord({
       payment_method: "to_confirm",
       customer_note: note || null,
       terms_version: "terms-2026-05-28",
-      privacy_version: "privacy-2026-05-28",
+      privacy_version: "privacy-2026-12-27",
     })
     .select("id, order_number")
     .single();
