@@ -17,7 +17,7 @@ export default function SiteGlobalElements() {
   return (
     <>
       <SiteFooter />
-      <FloatingContactChat key={pathname} />
+      <FloatingContactChat key={pathname} showLauncher={!pathname.startsWith("/products/")} />
     </>
   );
 }

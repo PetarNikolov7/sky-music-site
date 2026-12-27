@@ -2,8 +2,8 @@
 
 import {
   Suspense,
-  useCallback,
   useEffect,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -21,17 +21,6 @@ type DeliveryMethod =
   | "Ще уточним допълнително";
 
 type CourierProvider = "" | "Еконт" | "Спиди";
-
-type CourierOffice = {
-  id: string;
-  courier: "econt" | "speedy";
-  city: string;
-  office_id: string;
-  name: string;
-  address: string;
-};
-
-type OfficesLoadStatus = "idle" | "loading" | "loaded" | "error";
 
 type SubmitStatus = "idle" | "sending" | "success" | "error";
 
@@ -265,10 +254,8 @@ function RequestPageContent() {
   const [courierOfficeId, setCourierOfficeId] = useState("");
   const [courierOfficeName, setCourierOfficeName] = useState("");
   const [courierOfficeAddress, setCourierOfficeAddress] = useState("");
-  const [, setCourierOffices] = useState<CourierOffice[]>([]);
-  const [, setOfficesLoadStatus] =
-    useState<OfficesLoadStatus>("idle");
-  const [, setOfficesLoadError] = useState("");
+  const econtFrame = useRef<HTMLIFrameElement>(null);
+  const speedyFrame = useRef<HTMLIFrameElement>(null);
   const [isEcontLocatorOpen, setIsEcontLocatorOpen] = useState(false);
   const [econtLocatorRefreshKey, setEcontLocatorRefreshKey] = useState(0);
   const [isSpeedyLocatorOpen, setIsSpeedyLocatorOpen] = useState(false);
@@ -289,9 +276,11 @@ function RequestPageContent() {
     }
 
     function handleEcontOfficeMessage(event: MessageEvent) {
+      if (event.origin !== new URL(econtOfficeLocatorUrl).origin ||
+          event.source !== econtFrame.current?.contentWindow) return;
       const normalizedOffice = normalizeEcontOffice(event.data);
 
-      if (!normalizedOffice) {
+      if (!normalizedOffice?.officeId) {
         return;
       }
 
@@ -299,9 +288,6 @@ function RequestPageContent() {
       setCourierOfficeId(normalizedOffice.officeId);
       setCourierOfficeName(normalizedOffice.officeName);
       setCourierOfficeAddress(normalizedOffice.officeAddress);
-      setCourierOffices([]);
-      setOfficesLoadStatus("loaded");
-      setOfficesLoadError("");
       setIsEcontLocatorOpen(false);
     }
 
@@ -318,9 +304,15 @@ function RequestPageContent() {
     }
 
     function handleSpeedyOfficeMessage(event: MessageEvent) {
+      const frameWindow = speedyFrame.current?.contentWindow;
+      const sender = event.source as WindowProxy | null;
+      // The Speedy widget uses a nested same-origin map frame.
+      if (event.origin !== new URL(speedyOfficeLocatorUrl).origin ||
+          !frameWindow || !sender ||
+          (sender !== frameWindow && sender.parent !== frameWindow)) return;
       const normalizedOffice = normalizeSpeedyOffice(event.data);
 
-      if (!normalizedOffice) {
+      if (!normalizedOffice?.officeId) {
         return;
       }
 
@@ -328,9 +320,6 @@ function RequestPageContent() {
       setCourierOfficeId(normalizedOffice.officeId);
       setCourierOfficeName(normalizedOffice.officeName);
       setCourierOfficeAddress(normalizedOffice.officeAddress);
-      setCourierOffices([]);
-      setOfficesLoadStatus("loaded");
-      setOfficesLoadError("");
       setIsSpeedyLocatorOpen(false);
     }
 
@@ -369,84 +358,15 @@ function RequestPageContent() {
     return `${speedyOfficeLocatorUrl}?${params.toString()}`;
   }
 
-  const loadCourierOffices = useCallback(async () => {
-    if (
-      deliveryMethod !== "Доставка до офис на куриер" ||
-      courierProvider !== "Спиди" ||
-      city.trim().length < 2
-    ) {
-      setCourierOffices([]);
-      setCourierOfficeId("");
-      setCourierOfficeName("");
-      setCourierOfficeAddress("");
-      setOfficesLoadStatus("idle");
-      setOfficesLoadError("");
-      return;
-    }
-
-    setOfficesLoadStatus("loading");
-    setOfficesLoadError("");
-
-    try {
-      const params = new URLSearchParams({
-        courier: courierProvider,
-        city: city.trim(),
-      });
-
-      const response = await fetch(`/api/courier-offices?${params.toString()}`, {
-        cache: "no-store",
-      });
-
-      const result = (await response.json().catch(() => null)) as
-        | { success?: boolean; offices?: CourierOffice[]; error?: string }
-        | null;
-
-      if (!response.ok || !result?.success) {
-        throw new Error(
-          result?.error ??
-            "Офисите не можаха да бъдат заредени. Моля, опитайте отново.",
-        );
-      }
-
-      const loadedOffices = result.offices ?? [];
-
-      setCourierOffices(loadedOffices);
-      setOfficesLoadStatus("loaded");
-
-      if (loadedOffices.length === 1) {
-        const firstOffice = loadedOffices[0];
-
-        setCourierOfficeId(firstOffice.office_id);
-        setCourierOfficeName(firstOffice.name);
-        setCourierOfficeAddress(firstOffice.address);
-      } else {
-        setCourierOfficeId("");
-        setCourierOfficeName("");
-        setCourierOfficeAddress("");
-      }
-    } catch (error) {
-      setCourierOffices([]);
-      setCourierOfficeId("");
-      setCourierOfficeName("");
-      setCourierOfficeAddress("");
-      setOfficesLoadStatus("error");
-      setOfficesLoadError(
-        error instanceof Error
-          ? error.message
-          : "Възникна грешка при зареждане на офисите.",
-      );
-    }
-  }, [city, courierProvider, deliveryMethod]);
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      loadCourierOffices();
-    }, 250);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [loadCourierOffices]);
+  // A chosen office belongs only to its current delivery method, courier and city.
+  // The provider's live locator is the source of truth, never the seed table.
+  function clearOfficeSelection() {
+    setCourierOfficeId("");
+    setCourierOfficeName("");
+    setCourierOfficeAddress("");
+    setIsEcontLocatorOpen(false);
+    setIsSpeedyLocatorOpen(false);
+  }
 
   function refreshEcontLocator() {
     setEcontLocatorRefreshKey((currentKey) => currentKey + 1);
@@ -548,9 +468,6 @@ function RequestPageContent() {
     setCourierOfficeId("");
     setCourierOfficeName("");
     setCourierOfficeAddress("");
-    setCourierOffices([]);
-    setOfficesLoadStatus("idle");
-    setOfficesLoadError("");
     setNote("");
     setWebsite("");
     setOrderNumber(null);
@@ -814,11 +731,10 @@ function RequestPageContent() {
                       <select
                         id="delivery-method"
                         value={deliveryMethod}
-                        onChange={(event) =>
-                          setDeliveryMethod(
-                            event.target.value as DeliveryMethod,
-                          )
-                        }
+                        onChange={(event) => {
+                          clearOfficeSelection();
+                          setDeliveryMethod(event.target.value as DeliveryMethod);
+                        }}
                         className="w-full cursor-pointer rounded-2xl border border-white/10 bg-[#111827] px-5 py-4 text-white outline-none focus:border-sky-400"
                         disabled={isSending}
                       >
@@ -843,11 +759,10 @@ function RequestPageContent() {
                         <select
                           id="courier-provider"
                           value={courierProvider}
-                          onChange={(event) =>
-                            setCourierProvider(
-                              event.target.value as CourierProvider,
-                            )
-                          }
+                          onChange={(event) => {
+                            clearOfficeSelection();
+                            setCourierProvider(event.target.value as CourierProvider);
+                          }}
                           className="w-full cursor-pointer rounded-2xl border border-white/10 bg-[#111827] px-5 py-4 text-white outline-none focus:border-sky-400"
                           required={
                             deliveryMethod === "Доставка до офис на куриер" ||
@@ -877,7 +792,7 @@ function RequestPageContent() {
                           <input
                             id="city"
                             value={city}
-                            onChange={(event) => setCity(event.target.value)}
+                            onChange={(event) => { clearOfficeSelection(); setCity(event.target.value); }}
                             placeholder="Град"
                             autoComplete="address-level2"
                             className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
@@ -1003,7 +918,7 @@ function RequestPageContent() {
                           <input
                             id="city"
                             value={city}
-                            onChange={(event) => setCity(event.target.value)}
+                            onChange={(event) => { clearOfficeSelection(); setCity(event.target.value); }}
                             placeholder="Град"
                             autoComplete="address-level2"
                             className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
@@ -1189,6 +1104,7 @@ function RequestPageContent() {
 
             <div className="relative min-h-0 flex-1 bg-white">
               <iframe
+                ref={econtFrame}
                 key={econtLocatorRefreshKey}
                 src={getEcontLocatorSrc()}
                 title="Избор на офис на Еконт"
@@ -1241,6 +1157,7 @@ function RequestPageContent() {
 
             <div className="relative min-h-0 flex-1 bg-white">
               <iframe
+                ref={speedyFrame}
                 key={speedyLocatorRefreshKey}
                 src={getSpeedyLocatorSrc()}
                 title="Избор на офис на Спиди"

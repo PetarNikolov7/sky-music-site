@@ -18,7 +18,7 @@ function makeWhatsappLink(productName: string | null) {
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
-export default function FloatingContactChat() {
+export default function FloatingContactChat({showLauncher = true}: {showLauncher?: boolean}) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [panelOpen, setPanelOpen] = useState(false);
@@ -142,6 +142,9 @@ export default function FloatingContactChat() {
           </div>
 
           <div className="grid gap-3 p-4">
+            <a href="tel:+359884211761" className="rounded-2xl bg-white px-5 py-4 text-sm font-bold text-slate-950">
+              Обади се · 0884 211 761
+            </a>
             <a
               href={whatsappLink}
               target="_blank"
@@ -185,6 +188,7 @@ export default function FloatingContactChat() {
         </div>
       )}
 
+      {showLauncher && (
       <button
         type="button"
         onClick={togglePanel}
@@ -200,6 +204,7 @@ export default function FloatingContactChat() {
           Чат с нас
         </span>
       </button>
+      )}
     </div>
   );
 }

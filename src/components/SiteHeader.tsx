@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { catalogCategories } from "@/data/products";
 
 type SiteHeaderProps = {
+  categories?: typeof catalogCategories;
   activePage?: "home" | "products" | "request";
 };
 
@@ -19,7 +20,7 @@ function makeSubcategoryLink(category: string, subcategory: string) {
   )}&subcategory=${encodeURIComponent(subcategory)}`;
 }
 
-export default function SiteHeader({ activePage = "home" }: SiteHeaderProps) {
+export default function SiteHeader({ activePage = "home", categories = catalogCategories }: SiteHeaderProps) {
   const [productsMenuOpen, setProductsMenuOpen] = useState(false);
   const [hoveredCategoryName, setHoveredCategoryName] = useState<string | null>(
     null,
@@ -31,7 +32,7 @@ export default function SiteHeader({ activePage = "home" }: SiteHeaderProps) {
     null,
   );
 
-  const hoveredCategory = catalogCategories.find(
+  const hoveredCategory = categories.find(
     (category) => category.name === hoveredCategoryName,
   );
 
@@ -174,7 +175,7 @@ export default function SiteHeader({ activePage = "home" }: SiteHeaderProps) {
                   </div>
 
                   <div className="mt-3 grid gap-1">
-                    {catalogCategories.map((category) => {
+                    {categories.map((category) => {
                       const active = category.name === hoveredCategoryName;
 
                       return (
@@ -347,7 +348,7 @@ export default function SiteHeader({ activePage = "home" }: SiteHeaderProps) {
                     </Link>
 
                     <div className="grid gap-1">
-                      {catalogCategories.map((category) => {
+                      {categories.map((category) => {
                         const expanded =
                           mobileCategoryName === category.name;
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ProductCatalog from "@/components/ProductCatalog";
+import Storefront from "@/components/Storefront";
 import { getPublishedCatalogData } from "@/lib/catalog/supabaseCatalog";
 
 export const dynamic = "force-dynamic";
@@ -15,15 +15,17 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
+  let categories: Awaited<ReturnType<typeof getPublishedCatalogData>>["catalogCategories"] = [];
   let products: Awaited<ReturnType<typeof getPublishedCatalogData>>["products"] =
     [];
 
   try {
     const catalogData = await getPublishedCatalogData();
     products = catalogData.products;
+    categories = catalogData.catalogCategories;
   } catch (error) {
     console.error("Failed to load Supabase homepage products.", error);
   }
 
-  return <ProductCatalog products={products} />;
+  return <Storefront products={products} categories={categories} />;
 }

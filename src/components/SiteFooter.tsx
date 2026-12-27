@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 const phoneDisplay = "+359 884 211 761";
@@ -44,18 +45,12 @@ const linkClassName =
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#060914] text-white">
+    <footer id="contact" className="border-t border-white/10 bg-[#060914] text-white">
       <div className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
         <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-[1.2fr_0.85fr_0.95fr_1.15fr]">
           <div>
             <Link href="/" className="inline-block">
-              <p className="text-xs font-black uppercase tracking-[0.34em] text-sky-300">
-                SKY MUSIC BG
-              </p>
-
-              <p className="mt-4 text-2xl font-black text-white">
-                Музикален магазин
-              </p>
+              <Image src="/sky-music-logo-dark-header.png" alt="SKY MUSIC BG" width={240} height={80} className="h-auto w-56 object-contain" />
             </Link>
 
             <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">
