@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Storefront from "@/components/Storefront";
 import { getPublishedCatalogData } from "@/lib/catalog/supabaseCatalog";
+import { selectFeaturedProducts } from "@/lib/catalog/featuredProducts";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +28,8 @@ export default async function HomePage() {
     console.error("Failed to load Supabase homepage products.", error);
   }
 
-  // The storefront renders eight cards, not the entire catalogue in the browser.
-  const featured = [...products.filter(p => p.featured), ...products.filter(p => !p.featured)].slice(0, 8);
+  // Rotate six cards per fresh server render, using only the already-loaded data.
+  const featured = selectFeaturedProducts(products);
   const brands = Array.from(new Set(products.map(p => p.brand).filter(Boolean))).sort((a,b) => a.localeCompare(b,"bg"));
   return <Storefront products={featured} categories={categories} brands={brands} />;
 }
