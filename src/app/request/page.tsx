@@ -476,57 +476,57 @@ function RequestPageContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#05070d] text-white">
+    <main className="storefront request-view">
       <SiteHeader activePage="request" />
-      <section className="mx-auto max-w-7xl px-5 pb-6 md:px-8">
+      <section className="store-shell request-shell">
 
-        <section className="grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <div className="lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/40 to-black p-8 shadow-2xl shadow-black/40 md:p-10">
-              <p className="text-sm font-black uppercase tracking-[0.35em] text-sky-300">
+        <section className="request-layout">
+          <div className="request-aside">
+            <div className="request-intro">
+              <p className="request-eyebrow">
                 SKY MUSIC BG
               </p>
 
-              <h1 className="mt-5 text-5xl font-black leading-tight md:text-7xl">
+              <h1 className="request-title">
                 Поръчка и доставка
               </h1>
 
-              <p className="mt-6 text-lg leading-8 text-slate-300">
+              <p className="mt-4 text-base leading-7 text-slate-700">
                 Попълнете данните за желания продукт и начин на получаване.
                 След изпращане ще получим заявката Ви директно и ще се
                 свържем с Вас за потвърждение и уточняване на доставката или
                 вземането от магазина.
               </p>
 
-              <div className="mt-8 grid gap-4">
-                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.25em] text-slate-500">
+              <div className="mt-6 grid gap-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-600">
                     Телефон
                   </p>
 
                   <a
                     href={`tel:${phone}`}
-                    className="mt-2 block cursor-pointer text-2xl font-black text-white transition hover:text-sky-200"
+                    className="mt-2 block cursor-pointer text-2xl font-bold text-[#10203a] transition hover:text-blue-800"
                   >
                     {phone}
                   </a>
                 </div>
 
-                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.25em] text-slate-500">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-600">
                     Имейл
                   </p>
 
                   <a
                     href={`mailto:${email}`}
-                    className="mt-2 block cursor-pointer break-all text-lg font-bold text-white transition hover:text-sky-200"
+                    className="mt-2 block cursor-pointer break-all text-lg font-bold text-[#10203a] transition hover:text-blue-800"
                   >
                     {email}
                   </a>
                 </div>
 
-                <div className="rounded-3xl border border-sky-400/20 bg-sky-400/10 p-5">
-                  <p className="text-sm leading-7 text-slate-200">
+                <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+                  <p className="text-sm leading-7 text-slate-700">
                     За въпроси преди поръчка можете да се свържете с нас по
                     телефон или имейл. Заявката се изпраща директно през тази
                     страница, без да напускате сайта.
@@ -537,52 +537,52 @@ function RequestPageContent() {
 
             <Link
               href="/products"
-              className="mt-5 inline-flex cursor-pointer rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+              className="mt-4 store-btn-secondary"
             >
               ← Назад към категориите
             </Link>
           </div>
 
-          <div className="rounded-[2.5rem] border border-white/10 bg-white/[0.04] p-6 shadow-2xl shadow-black/30 md:p-8">
-            <div className="rounded-[2rem] border border-white/10 bg-black/20 p-6 md:p-8">
+          <div className="request-main">
+            <div className="request-form-panel">
               {isSuccess ? (
                 <div className="py-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400/10 text-3xl text-emerald-300 ring-1 ring-emerald-400/25">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl text-emerald-700 ring-1 ring-emerald-200">
                     ✓
                   </div>
 
-                  <p className="mt-8 text-sm font-black uppercase tracking-[0.35em] text-sky-300">
+                  <p className="mt-8 request-eyebrow">
                     Заявката е получена
                   </p>
 
-                  <h2 className="mt-4 text-4xl font-black leading-tight">
+                  <h2 className="mt-2 text-3xl font-bold leading-tight">
                     Благодарим Ви, че избрахте SKY MUSIC BG!
                   </h2>
 
-                  <p className="mt-5 text-lg leading-8 text-slate-300">
+                  <p className="mt-5 text-lg leading-8 text-slate-700">
                     Заявката Ви за поръчка е получена успешно. Ще се свържем с
                     Вас за потвърждение и уточняване на доставката.
                   </p>
 
                   {orderNumber && (
-                    <div className="mt-8 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-5">
-                      <p className="text-xs font-black uppercase tracking-[0.25em] text-slate-400">
+                    <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-600">
                         Номер на заявка
                       </p>
 
-                      <p className="mt-3 text-3xl font-black text-white">
+                      <p className="mt-3 text-3xl font-bold text-[#10203a]">
                         #{orderNumber}
                       </p>
                     </div>
                   )}
 
                   {product && (
-                    <div className="mt-5 rounded-2xl border border-sky-400/20 bg-sky-400/10 p-5">
-                      <p className="text-xs font-black uppercase tracking-[0.25em] text-slate-400">
+                    <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-600">
                         Заявен продукт
                       </p>
 
-                      <p className="mt-3 text-lg font-black text-white">
+                      <p className="mt-3 text-lg font-bold text-[#10203a]">
                         {product}
                       </p>
                     </div>
@@ -591,7 +591,7 @@ function RequestPageContent() {
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                     <Link
                       href="/products"
-                      className="cursor-pointer rounded-full bg-white px-7 py-4 text-center text-sm font-black text-black transition hover:bg-slate-200"
+                      className="store-btn-primary px-7 py-4"
                     >
                       Разгледайте продуктите
                     </Link>
@@ -599,7 +599,7 @@ function RequestPageContent() {
                     <button
                       type="button"
                       onClick={startNewOrder}
-                      className="cursor-pointer rounded-full border border-white/10 bg-white/5 px-7 py-4 text-center text-sm font-bold text-white transition hover:bg-white/10"
+                      className="store-btn-secondary px-7 py-4"
                     >
                       Нова заявка
                     </button>
@@ -607,15 +607,15 @@ function RequestPageContent() {
                 </div>
               ) : (
                 <>
-                  <p className="text-sm font-black uppercase tracking-[0.35em] text-sky-300">
+                  <p className="request-eyebrow">
                     Форма за заявка
                   </p>
 
-                  <h2 className="mt-4 text-4xl font-black">
+                  <h2 className="mt-2 text-3xl font-bold">
                     Данни за заявка
                   </h2>
 
-                  <p className="mt-4 text-sm leading-7 text-slate-400">
+                  <p className="mt-4 text-sm leading-7 text-slate-600">
                     Попълнете необходимите данни за връзка и доставка.
                     Заявката ще бъде изпратена директно до SKY MUSIC BG.
                   </p>
@@ -637,7 +637,7 @@ function RequestPageContent() {
                     <div>
                       <label
                         htmlFor="product"
-                        className="mb-2 block text-sm font-bold text-slate-300"
+                        className="mb-2 block text-sm font-bold text-slate-700"
                       >
                         Продукт
                       </label>
@@ -647,7 +647,7 @@ function RequestPageContent() {
                         value={product}
                         onChange={(event) => setProduct(event.target.value)}
                         placeholder="Име на продукт"
-                        className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                        className="request-field"
                         required
                         disabled={isSending}
                       />
@@ -657,7 +657,7 @@ function RequestPageContent() {
                       <div>
                         <label
                           htmlFor="name"
-                          className="mb-2 block text-sm font-bold text-slate-300"
+                          className="mb-2 block text-sm font-bold text-slate-700"
                         >
                           Име и фамилия
                         </label>
@@ -668,7 +668,7 @@ function RequestPageContent() {
                           onChange={(event) => setName(event.target.value)}
                           placeholder="Вашето име"
                           autoComplete="name"
-                          className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                          className="request-field"
                           required
                           disabled={isSending}
                         />
@@ -677,7 +677,7 @@ function RequestPageContent() {
                       <div>
                         <label
                           htmlFor="customer-phone"
-                          className="mb-2 block text-sm font-bold text-slate-300"
+                          className="mb-2 block text-sm font-bold text-slate-700"
                         >
                           Телефон
                         </label>
@@ -691,7 +691,7 @@ function RequestPageContent() {
                           }
                           placeholder="Телефон за връзка"
                           autoComplete="tel"
-                          className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                          className="request-field"
                           required
                           disabled={isSending}
                         />
@@ -701,7 +701,7 @@ function RequestPageContent() {
                     <div>
                       <label
                         htmlFor="customer-email"
-                        className="mb-2 block text-sm font-bold text-slate-300"
+                        className="mb-2 block text-sm font-bold text-slate-700"
                       >
                         Имейл
                       </label>
@@ -715,7 +715,7 @@ function RequestPageContent() {
                         }
                         placeholder="Имейл за връзка"
                         autoComplete="email"
-                        className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                        className="request-field"
                         disabled={isSending}
                       />
                     </div>
@@ -723,7 +723,7 @@ function RequestPageContent() {
                     <div>
                       <label
                         htmlFor="delivery-method"
-                        className="mb-2 block text-sm font-bold text-slate-300"
+                        className="mb-2 block text-sm font-bold text-slate-700"
                       >
                         Начин на получаване
                       </label>
@@ -735,7 +735,7 @@ function RequestPageContent() {
                           clearOfficeSelection();
                           setDeliveryMethod(event.target.value as DeliveryMethod);
                         }}
-                        className="w-full cursor-pointer rounded-2xl border border-white/10 bg-[#111827] px-5 py-4 text-white outline-none focus:border-sky-400"
+                        className="request-field cursor-pointer"
                         disabled={isSending}
                       >
                         {deliveryMethods.map((method) => (
@@ -751,9 +751,9 @@ function RequestPageContent() {
                       <div>
                         <label
                           htmlFor="courier-provider"
-                          className="mb-2 block text-sm font-bold text-slate-300"
+                          className="mb-2 block text-sm font-bold text-slate-700"
                         >
-                          Куриер <span className="ml-1 text-sky-300">*</span>
+                          Куриер <span className="ml-1 text-[#174de9]">*</span>
                         </label>
 
                         <select
@@ -763,7 +763,7 @@ function RequestPageContent() {
                             clearOfficeSelection();
                             setCourierProvider(event.target.value as CourierProvider);
                           }}
-                          className="w-full cursor-pointer rounded-2xl border border-white/10 bg-[#111827] px-5 py-4 text-white outline-none focus:border-sky-400"
+                          className="request-field cursor-pointer"
                           required={
                             deliveryMethod === "Доставка до офис на куриер" ||
                             deliveryMethod === "Доставка до адрес"
@@ -784,9 +784,9 @@ function RequestPageContent() {
                         <div>
                           <label
                             htmlFor="city"
-                            className="mb-2 block text-sm font-bold text-slate-300"
+                            className="mb-2 block text-sm font-bold text-slate-700"
                           >
-                            Град <span className="ml-1 text-sky-300">*</span>
+                            Град <span className="ml-1 text-[#174de9]">*</span>
                           </label>
 
                           <input
@@ -795,21 +795,21 @@ function RequestPageContent() {
                             onChange={(event) => { clearOfficeSelection(); setCity(event.target.value); }}
                             placeholder="Град"
                             autoComplete="address-level2"
-                            className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                            className="request-field"
                             required
                             disabled={isSending}
                           />
                         </div>
 
                         {courierProvider === "Еконт" ? (
-                          <div className="md:col-span-2 rounded-2xl border border-sky-400/20 bg-sky-400/10 p-5">
+                          <div className="md:col-span-2 rounded-2xl border border-blue-200 bg-blue-50 p-5">
                             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                               <div>
-                                <p className="text-sm font-black text-sky-100">
+                                <p className="text-sm font-bold text-blue-900">
                                   Избор на офис от картата на Еконт
                                 </p>
 
-                                <p className="mt-2 text-sm leading-6 text-slate-300">
+                                <p className="mt-2 text-sm leading-6 text-slate-700">
                                   Отворете официалната карта, изберете офис и
                                   той ще се попълни автоматично в заявката.
                                 </p>
@@ -819,45 +819,45 @@ function RequestPageContent() {
                                 type="button"
                                 onClick={() => setIsEcontLocatorOpen(true)}
                                 disabled={isSending}
-                                className="cursor-pointer rounded-full bg-white px-6 py-3 text-sm font-black text-black transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="store-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 Изберете офис от карта
                               </button>
                             </div>
 
                             {courierOfficeName ? (
-                              <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm leading-7 text-sky-100">
-                                <p className="font-black">
+                              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-blue-900">
+                                <p className="font-bold">
                                   {courierOfficeName}
                                 </p>
 
                                 {courierOfficeAddress && (
-                                  <p className="mt-1 text-slate-200">
+                                  <p className="mt-1 text-slate-700">
                                     {courierOfficeAddress}
                                   </p>
                                 )}
 
                                 {courierOfficeId && (
-                                  <p className="mt-1 text-xs text-slate-400">
+                                  <p className="mt-1 text-xs text-slate-600">
                                     Код офис: {courierOfficeId}
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <p className="mt-4 text-sm font-bold text-amber-100">
+                              <p className="mt-4 text-sm font-bold text-amber-900">
                                 Все още не е избран офис на Еконт.
                               </p>
                             )}
                           </div>
                         ) : courierProvider === "Спиди" ? (
-                          <div className="md:col-span-2 rounded-2xl border border-sky-400/20 bg-sky-400/10 p-5">
+                          <div className="md:col-span-2 rounded-2xl border border-blue-200 bg-blue-50 p-5">
                             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                               <div>
-                                <p className="text-sm font-black text-sky-100">
+                                <p className="text-sm font-bold text-blue-900">
                                   Избор на офис от картата на Спиди
                                 </p>
 
-                                <p className="mt-2 text-sm leading-6 text-slate-300">
+                                <p className="mt-2 text-sm leading-6 text-slate-700">
                                   Отворете официалната карта на Спиди, изберете
                                   офис и той ще се попълни автоматично в заявката.
                                 </p>
@@ -867,38 +867,38 @@ function RequestPageContent() {
                                 type="button"
                                 onClick={() => setIsSpeedyLocatorOpen(true)}
                                 disabled={isSending}
-                                className="cursor-pointer rounded-full bg-white px-6 py-3 text-sm font-black text-black transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="store-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 Изберете офис от карта
                               </button>
                             </div>
 
                             {courierOfficeName ? (
-                              <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm leading-7 text-sky-100">
-                                <p className="font-black">
+                              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-blue-900">
+                                <p className="font-bold">
                                   {courierOfficeName}
                                 </p>
 
                                 {courierOfficeAddress && (
-                                  <p className="mt-1 text-slate-200">
+                                  <p className="mt-1 text-slate-700">
                                     {courierOfficeAddress}
                                   </p>
                                 )}
 
                                 {courierOfficeId && (
-                                  <p className="mt-1 text-xs text-slate-400">
+                                  <p className="mt-1 text-xs text-slate-600">
                                     Код офис: {courierOfficeId}
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <p className="mt-4 text-sm font-bold text-amber-100">
+                              <p className="mt-4 text-sm font-bold text-amber-900">
                                 Все още не е избран офис на Спиди.
                               </p>
                             )}
                           </div>
                         ) : (
-                          <div className="md:col-span-2 rounded-2xl border border-amber-400/20 bg-amber-400/10 p-5 text-sm font-bold leading-7 text-amber-100">
+                          <div className="md:col-span-2 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm font-bold leading-7 text-amber-900">
                             Моля, изберете Еконт или Спиди.
                           </div>
                         )}
@@ -910,9 +910,9 @@ function RequestPageContent() {
                         <div>
                           <label
                             htmlFor="city"
-                            className="mb-2 block text-sm font-bold text-slate-300"
+                            className="mb-2 block text-sm font-bold text-slate-700"
                           >
-                            Град <span className="ml-1 text-sky-300">*</span>
+                            Град <span className="ml-1 text-[#174de9]">*</span>
                           </label>
 
                           <input
@@ -921,7 +921,7 @@ function RequestPageContent() {
                             onChange={(event) => { clearOfficeSelection(); setCity(event.target.value); }}
                             placeholder="Град"
                             autoComplete="address-level2"
-                            className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                            className="request-field"
                             required
                             disabled={isSending}
                           />
@@ -930,9 +930,9 @@ function RequestPageContent() {
                         <div>
                           <label
                             htmlFor="address"
-                            className="mb-2 block text-sm font-bold text-slate-300"
+                            className="mb-2 block text-sm font-bold text-slate-700"
                           >
-                            Адрес <span className="ml-1 text-sky-300">*</span>
+                            Адрес <span className="ml-1 text-[#174de9]">*</span>
                           </label>
 
                           <input
@@ -941,7 +941,7 @@ function RequestPageContent() {
                             onChange={(event) => setAddress(event.target.value)}
                             placeholder="Адрес за доставка"
                             autoComplete="street-address"
-                            className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                            className="request-field"
                             required
                             disabled={isSending}
                           />
@@ -952,7 +952,7 @@ function RequestPageContent() {
                     <div>
                       <label
                         htmlFor="note"
-                        className="mb-2 block text-sm font-bold text-slate-300"
+                        className="mb-2 block text-sm font-bold text-slate-700"
                       >
                         Бележка към заявката
                       </label>
@@ -963,7 +963,7 @@ function RequestPageContent() {
                         onChange={(event) => setNote(event.target.value)}
                         placeholder="Допълнителна информация, въпрос или предпочитан начин за връзка"
                         rows={5}
-                        className="w-full resize-none rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400"
+                        className="request-field resize-y"
                         disabled={isSending}
                       />
                     </div>
@@ -971,7 +971,7 @@ function RequestPageContent() {
                     {submitStatus === "error" && (
                       <div
                         role="alert"
-                        className="rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-sm font-bold text-red-100"
+                        className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800"
                       >
                         {submitError}
                       </div>
@@ -980,33 +980,33 @@ function RequestPageContent() {
                     <button
                       type="submit"
                       disabled={isSending}
-                      className="cursor-pointer rounded-full bg-gradient-to-r from-sky-400 to-blue-700 px-8 py-4 text-center font-black text-white shadow-xl shadow-blue-950/40 transition hover:scale-[1.01] disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100"
+                      className="store-btn-primary request-submit disabled:cursor-wait disabled:opacity-70"
                     >
                       {isSending
                         ? "Изпращане на заявката..."
                         : "Изпратете заявката"}
                     </button>
 
-                    <p className="px-2 text-xs leading-6 text-slate-500">
+                    <p className="px-2 text-xs leading-6 text-slate-600">
                       С изпращането на заявката потвърждавате, че сте
                       запознати с{" "}
                       <a
                         href="/terms"
-                        className="font-bold text-sky-300 transition hover:text-sky-200"
+                        className="font-bold text-[#174de9] transition hover:text-blue-800"
                       >
                         Общите условия
                       </a>
                       ,{" "}
                       <a
                         href="/privacy"
-                        className="font-bold text-sky-300 transition hover:text-sky-200"
+                        className="font-bold text-[#174de9] transition hover:text-blue-800"
                       >
                         Политиката за поверителност
                       </a>{" "}
                       и условията за{" "}
                       <a
                         href="/delivery-payment"
-                        className="font-bold text-sky-300 transition hover:text-sky-200"
+                        className="font-bold text-[#174de9] transition hover:text-blue-800"
                       >
                         доставка и плащане
                       </a>
@@ -1017,8 +1017,8 @@ function RequestPageContent() {
               )}
             </div>
 
-            <div className="mt-6 rounded-[2rem] border border-white/10 bg-white/[0.03] p-6">
-              <h3 className="text-2xl font-black">Как работи?</h3>
+            <div className="request-steps">
+              <h3 className="text-2xl font-bold">Как работи?</h3>
 
               <div className="mt-5 grid gap-4 md:grid-cols-3">
                 {[
@@ -1043,15 +1043,15 @@ function RequestPageContent() {
                 ].map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-2xl border border-white/10 bg-black/20 p-5"
+                    className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
                   >
-                    <p className="text-sm font-black text-sky-300">
+                    <p className="text-sm font-bold text-[#174de9]">
                       {item.step}
                     </p>
 
-                    <h4 className="mt-3 font-black">{item.title}</h4>
+                    <h4 className="mt-3 font-bold">{item.title}</h4>
 
-                    <p className="mt-3 text-sm leading-6 text-slate-400">
+                    <p className="mt-3 text-sm leading-6 text-slate-600">
                       {item.description}
                     </p>
                   </div>
@@ -1063,14 +1063,14 @@ function RequestPageContent() {
       </section>
 
         {isEcontLocatorOpen && (
-          <div className="fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#05070d] text-white">
-            <div className="shrink-0 border-b border-white/10 bg-[#05070d] p-4">
+          <div className="request-locator fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col overflow-hidden bg-white text-[#10203a]">
+            <div className="shrink-0 border-b border-slate-200 bg-white p-4">
               <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#174de9]">
                     Еконт
                   </p>
-                  <h3 className="mt-2 text-2xl font-black md:text-3xl">
+                  <h3 className="mt-2 text-2xl font-bold md:text-3xl">
                     Изберете офис за доставка
                   </h3>
                 </div>
@@ -1079,7 +1079,7 @@ function RequestPageContent() {
                   <button
                     type="button"
                     onClick={refreshEcontLocator}
-                    className="rounded-full border border-sky-400/25 bg-sky-400/10 px-5 py-3 text-sm font-black text-sky-100 transition hover:bg-sky-400/20"
+                    className="store-btn-primary"
                   >
                     Покажи списъка отново
                   </button>
@@ -1087,7 +1087,7 @@ function RequestPageContent() {
                   <button
                     type="button"
                     onClick={() => setIsEcontLocatorOpen(false)}
-                    className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-black text-white transition hover:bg-white/[0.09]"
+                    className="store-btn-secondary"
                   >
                     Затвори
                   </button>
@@ -1095,7 +1095,7 @@ function RequestPageContent() {
               </div>
             </div>
 
-            <div className="shrink-0 border-b border-white/10 bg-sky-400/[0.06] px-4 py-3 text-xs leading-5 text-sky-100">
+            <div className="shrink-0 border-b border-slate-200 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
               <div className="mx-auto max-w-6xl">
                 Ако списъкът с офисите се скрие при плъзгане надолу на телефон,
                 натиснете „Покажи списъка отново“.
@@ -1116,14 +1116,14 @@ function RequestPageContent() {
         )}
 
         {isSpeedyLocatorOpen && (
-          <div className="fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#05070d] text-white">
-            <div className="shrink-0 border-b border-white/10 bg-[#05070d] p-4">
+          <div className="request-locator fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col overflow-hidden bg-white text-[#10203a]">
+            <div className="shrink-0 border-b border-slate-200 bg-white p-4">
               <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#174de9]">
                     Спиди
                   </p>
-                  <h3 className="mt-2 text-2xl font-black md:text-3xl">
+                  <h3 className="mt-2 text-2xl font-bold md:text-3xl">
                     Изберете офис за доставка
                   </h3>
                 </div>
@@ -1132,7 +1132,7 @@ function RequestPageContent() {
                   <button
                     type="button"
                     onClick={refreshSpeedyLocator}
-                    className="rounded-full border border-sky-400/25 bg-sky-400/10 px-5 py-3 text-sm font-black text-sky-100 transition hover:bg-sky-400/20"
+                    className="store-btn-primary"
                   >
                     Покажи списъка отново
                   </button>
@@ -1140,7 +1140,7 @@ function RequestPageContent() {
                   <button
                     type="button"
                     onClick={() => setIsSpeedyLocatorOpen(false)}
-                    className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-black text-white transition hover:bg-white/[0.09]"
+                    className="store-btn-secondary"
                   >
                     Затвори
                   </button>
@@ -1148,7 +1148,7 @@ function RequestPageContent() {
               </div>
             </div>
 
-            <div className="shrink-0 border-b border-white/10 bg-sky-400/[0.06] px-4 py-3 text-xs leading-5 text-sky-100">
+            <div className="shrink-0 border-b border-slate-200 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
               <div className="mx-auto max-w-6xl">
                 Ако списъкът с офисите се скрие при плъзгане надолу на телефон,
                 натиснете „Покажи списъка отново“.
@@ -1176,7 +1176,7 @@ export default function RequestPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#05070d] text-white">
+        <main className="storefront request-view">
           <section className="mx-auto max-w-7xl px-5 py-10">
             Зареждане...
           </section>

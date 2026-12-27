@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="text-2xl font-black leading-tight text-white md:text-3xl">
+    <h2 className="text-2xl font-bold leading-tight text-[#10203a] md:text-3xl">
       {children}
     </h2>
   );
@@ -28,24 +28,24 @@ export default function CookiesPage() {
       title="Политика за бисквитки"
       intro="Настоящата политика описва използването на бисквитки и сходни технологии в сайта на SKY MUSIC BG, както и начина, по който тази информация може да бъде актуализирана при бъдещо добавяне на аналитични или рекламни инструменти."
     >
-      <div className="space-y-10 text-sm leading-7 text-slate-300 md:text-base">
+      <div className="space-y-10 text-sm leading-7 text-slate-700 md:text-base">
         <section>
-          <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.08] p-5 md:p-6">
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
+          <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 md:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#174de9]">
               Текущо състояние
             </p>
 
-            <h2 className="mt-4 text-xl font-black text-white md:text-2xl">
+            <h2 className="mt-4 text-xl font-bold text-[#10203a] md:text-2xl">
               Към момента не използваме рекламни или аналитични бисквитки
             </h2>
 
-            <p className="mt-4 leading-7 text-slate-200">
+            <p className="mt-4 leading-7 text-slate-700">
               В сайта не са активирани от {companyName} инструменти като
               Google Analytics, Google Ads conversion tracking или Meta Pixel
               за анализ, реклама или проследяване на посетителите.
             </p>
 
-            <p className="mt-4 leading-7 text-slate-200">
+            <p className="mt-4 leading-7 text-slate-700">
               Ако в бъдеще бъдат добавени такива инструменти, настоящата
               политика ще бъде актуализирана, а когато е необходимо, ще бъде
               предоставена възможност за избор преди тяхното активиране.
@@ -72,7 +72,7 @@ export default function CookiesPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>2. Какви категории бисквитки съществуват</SectionTitle>
 
           <div className="grid gap-4 md:grid-cols-2">
@@ -106,31 +106,31 @@ export default function CookiesPage() {
                 key={item.title}
                 className={
                   item.enabled
-                    ? "rounded-2xl border border-sky-400/20 bg-sky-400/[0.06] p-5 md:p-6"
-                    : "rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6"
+                    ? "rounded-2xl border border-blue-200 bg-blue-50 p-5 md:p-6"
+                    : "rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6"
                 }
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h3 className="text-lg font-black text-white">
+                  <h3 className="text-lg font-bold text-[#10203a]">
                     {item.title}
                   </h3>
 
                   <span
                     className={
                       item.enabled
-                        ? "rounded-full bg-sky-400/15 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-sky-200"
-                        : "rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-400"
+                        ? "rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700"
+                        : "rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600"
                     }
                   >
                     {item.enabled ? "Необходими" : "Неактивни"}
                   </span>
                 </div>
 
-                <p className="mt-4 text-sm font-bold text-slate-300">
+                <p className="mt-4 text-sm font-bold text-slate-700">
                   {item.status}
                 </p>
 
-                <p className="mt-3 text-sm leading-6 text-slate-400">
+                <p className="mt-3 text-sm leading-6 text-slate-600">
                   {item.text}
                 </p>
               </div>
@@ -138,7 +138,7 @@ export default function CookiesPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>3. Използване на сайта без маркетингови технологии</SectionTitle>
 
           <p>
@@ -154,7 +154,7 @@ export default function CookiesPage() {
             да намерите в{" "}
             <Link
               href="/privacy"
-              className="font-black text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               Политиката за поверителност
             </Link>
@@ -162,7 +162,7 @@ export default function CookiesPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>4. Външни услуги и връзки</SectionTitle>
 
           <p>
@@ -187,11 +187,11 @@ export default function CookiesPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-white/10 bg-black/20 p-5"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
-                <h3 className="font-black text-white">{item.title}</h3>
+                <h3 className="font-bold text-[#10203a]">{item.title}</h3>
 
-                <p className="mt-3 text-sm leading-6 text-slate-400">
+                <p className="mt-3 text-sm leading-6 text-slate-600">
                   {item.text}
                 </p>
               </div>
@@ -205,7 +205,7 @@ export default function CookiesPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>5. Управление на бисквитки чрез браузъра</SectionTitle>
 
           <p>
@@ -222,7 +222,7 @@ export default function CookiesPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>6. Бъдещо добавяне на анализ и реклама</SectionTitle>
 
           <p>
@@ -245,16 +245,16 @@ export default function CookiesPage() {
             ].map((item) => (
               <div
                 key={item}
-                className="flex gap-3 rounded-xl border border-white/10 bg-black/20 p-4"
+                className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
               >
-                <span className="mt-0.5 text-sky-300">•</span>
+                <span className="mt-0.5 text-[#174de9]">•</span>
                 <p>{item}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>7. Промени в тази политика</SectionTitle>
 
           <p>
@@ -269,8 +269,8 @@ export default function CookiesPage() {
           </p>
         </section>
 
-        <section className="border-t border-white/10 pt-9">
-          <div className="rounded-[1.5rem] border border-sky-400/20 bg-sky-400/[0.07] p-6">
+        <section className="border-t border-slate-200 pt-9">
+          <div className="rounded-[1.5rem] border border-blue-200 bg-blue-50 p-6">
             <SectionTitle>Контакт</SectionTitle>
 
             <p className="mt-5">
@@ -281,14 +281,14 @@ export default function CookiesPage() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a
                 href={phoneLink}
-                className="rounded-full bg-white px-6 py-3 text-center text-sm font-black text-black transition hover:bg-slate-200"
+                className="store-btn-primary px-6 py-3"
               >
                 {phoneDisplay}
               </a>
 
               <a
                 href={`mailto:${companyEmail}`}
-                className="rounded-full border border-white/10 bg-white/[0.05] px-6 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.1]"
+                className="store-btn-secondary px-6 py-3"
               >
                 {companyEmail}
               </a>

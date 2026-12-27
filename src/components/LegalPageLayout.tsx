@@ -41,63 +41,64 @@ export default function LegalPageLayout({
   children,
 }: LegalPageLayoutProps) {
   return (
-    <main className="min-h-screen bg-[#05070d] text-white">
-      <SiteHeader />
-      <section className="mx-auto max-w-7xl px-5 pb-6 md:px-8">
+    <main className="storefront info-view">
+      <SiteHeader activePage="information" />
+      <section className="store-shell info-shell">
 
-        <section className="py-10 md:py-16">
-          <div className="rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/40 to-black p-7 md:p-12">
+        <section className="info-intro">
+          <div className="info-hero">
             <nav
               aria-label="Навигация"
-              className="flex flex-wrap items-center gap-2 text-sm text-slate-400"
+              className="catalog-breadcrumb info-breadcrumb"
             >
-              <Link href="/" className="transition hover:text-white">
+              <Link href="/" className="transition hover:text-[#174de9]">
                 Начало
               </Link>
 
-              <span className="text-slate-600">→</span>
+              <span aria-hidden="true">/</span>
 
-              <span className="font-bold text-sky-300">{eyebrow}</span>
+              <span className="font-bold text-[#174de9]">{eyebrow}</span>
             </nav>
 
-            <p className="mt-8 text-xs font-black uppercase tracking-[0.32em] text-sky-300">
+            <p className="info-eyebrow">
               {eyebrow}
             </p>
 
-            <h1 className="mt-4 max-w-5xl text-4xl font-black leading-tight md:text-6xl">
+            <h1 className="info-title">
               {title}
             </h1>
 
-            <p className="mt-6 max-w-4xl text-base leading-8 text-slate-300 md:text-lg">
+            <p className="info-lead">
               {intro}
             </p>
 
-            <p className="mt-7 text-sm text-slate-500">
+            <p className="info-updated">
               Последна актуализация: {updatedAt}
             </p>
           </div>
         </section>
 
-        <section className="pb-16">
-          <div className="grid gap-7 lg:grid-cols-[270px_minmax(0,1fr)]">
-            <aside className="hidden lg:block">
-              <div className="sticky top-28 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4">
-                <p className="px-3 pt-2 text-xs font-black uppercase tracking-[0.26em] text-slate-500">
+        <section className="info-content">
+          <div className="info-grid">
+            <aside className="info-aside">
+              <div className="info-sidebar">
+                <p className="info-sidebar-heading">
                   Информация
                 </p>
 
                 <nav
                   aria-label="Информационни страници"
-                  className="mt-4 grid gap-1"
+                  className="info-links"
                 >
                   {informationLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
+                      aria-current={link.label === title ? "page" : undefined}
                       className={
                         link.label === title
-                          ? "rounded-xl bg-sky-400 px-3 py-3 text-sm font-black text-black"
-                          : "rounded-xl px-3 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
+                          ? "info-link selected"
+                          : "info-link"
                       }
                     >
                       {link.label}
@@ -107,7 +108,7 @@ export default function LegalPageLayout({
               </div>
             </aside>
 
-            <article className="min-w-0 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 md:p-10">
+            <article className="info-article">
               {children}
             </article>
           </div>

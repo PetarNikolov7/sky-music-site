@@ -45,7 +45,7 @@ const linkClassName =
 
 export default function SiteFooter() {
   return (
-    <footer id="contact" className="border-t border-white/10 bg-[#060914] text-white">
+    <footer id="contact" className="site-footer border-t border-white/10 bg-[#0b182f] text-white">
       <div className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
         <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-[1.2fr_0.85fr_0.95fr_1.15fr]">
           <div>

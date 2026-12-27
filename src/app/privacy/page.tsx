@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="text-2xl font-black leading-tight text-white md:text-3xl">
+    <h2 className="text-2xl font-bold leading-tight text-[#10203a] md:text-3xl">
       {children}
     </h2>
   );
@@ -30,14 +30,14 @@ export default function PrivacyPage() {
       title="Политика за поверителност"
       intro="Настоящата политика описва как Скаймюзик БГ ЕООД събира, използва и защитава личните данни на посетителите и клиентите на сайта SKY MUSIC BG."
     >
-      <div className="space-y-10 text-sm leading-7 text-slate-300 md:text-base">
+      <div className="space-y-10 text-sm leading-7 text-slate-700 md:text-base">
         <section>
-          <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.08] p-5 md:p-6">
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
+          <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 md:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#174de9]">
               Накратко
             </p>
 
-            <p className="mt-4 leading-7 text-slate-200">
+            <p className="mt-4 leading-7 text-slate-700">
               Използваме предоставените от Вас данни, за да обработим заявка
               за поръчка, да се свържем с Вас, да уточним доставката или
               получаването от магазина и да изпълним законовите си задължения.
@@ -54,10 +54,10 @@ export default function PrivacyPage() {
             Администратор на личните данни, обработвани чрез този сайт, е:
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6">
-            <p className="text-lg font-black text-white">{companyName}</p>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6">
+            <p className="text-lg font-bold text-[#10203a]">{companyName}</p>
 
-            <div className="mt-4 grid gap-2 text-slate-300">
+            <div className="mt-4 grid gap-2 text-slate-700">
               <p>ЕИК: {companyNumber}</p>
               <p>Адрес: {companyAddress}</p>
 
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
                 Имейл:{" "}
                 <a
                   href={`mailto:${companyEmail}`}
-                  className="font-bold text-sky-300 transition hover:text-sky-200"
+                  className="font-bold text-[#174de9] transition hover:text-blue-800"
                 >
                   {companyEmail}
                 </a>
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
                 Телефон:{" "}
                 <a
                   href={phoneLink}
-                  className="font-bold text-sky-300 transition hover:text-sky-200"
+                  className="font-bold text-[#174de9] transition hover:text-blue-800"
                 >
                   {phoneDisplay}
                 </a>
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>2. Какви данни събираме</SectionTitle>
 
           <p>
@@ -137,14 +137,14 @@ export default function PrivacyPage() {
             ].map((group) => (
               <div
                 key={group.title}
-                className="rounded-2xl border border-white/10 bg-black/20 p-5"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
-                <h3 className="font-black text-white">{group.title}</h3>
+                <h3 className="font-bold text-[#10203a]">{group.title}</h3>
 
-                <ul className="mt-4 grid gap-2 text-sm leading-6 text-slate-400">
+                <ul className="mt-4 grid gap-2 text-sm leading-6 text-slate-600">
                   {group.items.map((item) => (
                     <li key={item} className="flex gap-3">
-                      <span className="text-sky-300">•</span>
+                      <span className="text-[#174de9]">•</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -161,11 +161,11 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>3. За какво използваме данните и на какво основание</SectionTitle>
 
-          <div className="overflow-hidden rounded-2xl border border-white/10">
-            <div className="hidden grid-cols-[1.1fr_1.35fr_1fr] gap-5 border-b border-white/10 bg-white/[0.04] px-5 py-4 text-xs font-black uppercase tracking-[0.2em] text-slate-500 md:grid">
+          <div className="overflow-hidden rounded-2xl border border-slate-200">
+            <div className="hidden grid-cols-[1.1fr_1.35fr_1fr] gap-5 border-b border-slate-200 bg-white px-5 py-4 text-xs font-bold uppercase tracking-[0.2em] text-slate-600 md:grid">
               <p>Цел</p>
               <p>Какво включва</p>
               <p>Основание</p>
@@ -207,17 +207,17 @@ export default function PrivacyPage() {
             ].map((item) => (
               <div
                 key={item.purpose}
-                className="grid gap-3 border-b border-white/10 px-5 py-5 last:border-b-0 md:grid-cols-[1.1fr_1.35fr_1fr] md:gap-5"
+                className="grid gap-3 border-b border-slate-200 px-5 py-5 last:border-b-0 md:grid-cols-[1.1fr_1.35fr_1fr] md:gap-5"
               >
-                <p className="font-black text-white">{item.purpose}</p>
-                <p className="text-slate-400">{item.details}</p>
-                <p className="text-slate-300">{item.basis}</p>
+                <p className="font-bold text-[#10203a]">{item.purpose}</p>
+                <p className="text-slate-600">{item.details}</p>
+                <p className="text-slate-700">{item.basis}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>4. Заявката през сайта и потвърждението на поръчка</SectionTitle>
 
           <p>
@@ -232,13 +232,13 @@ export default function PrivacyPage() {
             доставката и плащането.
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p>
               Повече информация за начина на доставка и плащане можете да
               намерите на страницата{" "}
               <Link
                 href="/delivery-payment"
-                className="font-black text-sky-300 transition hover:text-sky-200"
+                className="font-bold text-[#174de9] transition hover:text-blue-800"
               >
                 „Доставка и плащане“
               </Link>
@@ -247,7 +247,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>5. На кого могат да бъдат предоставени данните</SectionTitle>
 
           <p>
@@ -281,10 +281,10 @@ export default function PrivacyPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-white/10 bg-black/20 p-5"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
-                <h3 className="font-black text-white">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-400">
+                <h3 className="font-bold text-[#10203a]">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
                   {item.text}
                 </p>
               </div>
@@ -300,7 +300,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>6. Колко време съхраняваме данните</SectionTitle>
 
           <p>
@@ -329,11 +329,11 @@ export default function PrivacyPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-white/10 bg-black/20 p-5"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
-                <h3 className="font-black text-white">{item.title}</h3>
+                <h3 className="font-bold text-[#10203a]">{item.title}</h3>
 
-                <p className="mt-3 text-sm leading-6 text-slate-400">
+                <p className="mt-3 text-sm leading-6 text-slate-600">
                   {item.text}
                 </p>
               </div>
@@ -341,7 +341,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>7. Вашите права</SectionTitle>
 
           <p>
@@ -363,9 +363,9 @@ export default function PrivacyPage() {
             ].map((item) => (
               <div
                 key={item}
-                className="flex gap-3 rounded-xl border border-white/10 bg-black/20 p-4"
+                className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
               >
-                <span className="mt-0.5 text-sky-300">•</span>
+                <span className="mt-0.5 text-[#174de9]">•</span>
                 <p>{item}</p>
               </div>
             ))}
@@ -375,7 +375,7 @@ export default function PrivacyPage() {
             За упражняване на право изпратете заявка на{" "}
             <a
               href={`mailto:${companyEmail}`}
-              className="font-bold text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               {companyEmail}
             </a>
@@ -385,7 +385,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>8. Жалба до надзорен орган</SectionTitle>
 
           <p>
@@ -393,8 +393,8 @@ export default function PrivacyPage() {
             закона, имате право да подадете жалба до:
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6">
-            <p className="text-lg font-black text-white">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6">
+            <p className="text-lg font-bold text-[#10203a]">
               Комисия за защита на личните данни (КЗЛД)
             </p>
 
@@ -408,14 +408,14 @@ export default function PrivacyPage() {
               href="https://cpdp.bg/"
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex rounded-full border border-white/10 bg-white/[0.05] px-5 py-3 text-sm font-black text-white transition hover:border-sky-400/30 hover:bg-white/[0.1]"
+              className="mt-5 inline-flex rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#10203a] transition hover:border-blue-300 hover:bg-blue-50"
             >
               Посетете сайта на КЗЛД →
             </a>
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>9. Бисквитки и аналитични инструменти</SectionTitle>
 
           <p>
@@ -429,7 +429,7 @@ export default function PrivacyPage() {
             тази политика и{" "}
             <Link
               href="/cookies"
-              className="font-bold text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               Политиката за бисквитки
             </Link>{" "}
@@ -439,7 +439,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>10. Външни връзки и комуникационни услуги</SectionTitle>
 
           <p>
@@ -456,7 +456,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>11. Автоматизирани решения и маркетинг</SectionTitle>
 
           <p>
@@ -473,8 +473,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="border-t border-white/10 pt-9">
-          <div className="rounded-[1.5rem] border border-sky-400/20 bg-sky-400/[0.07] p-6">
+        <section className="border-t border-slate-200 pt-9">
+          <div className="rounded-[1.5rem] border border-blue-200 bg-blue-50 p-6">
             <SectionTitle>Контакт относно личните данни</SectionTitle>
 
             <p className="mt-5">
@@ -485,14 +485,14 @@ export default function PrivacyPage() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a
                 href={phoneLink}
-                className="rounded-full bg-white px-6 py-3 text-center text-sm font-black text-black transition hover:bg-slate-200"
+                className="store-btn-primary px-6 py-3"
               >
                 {phoneDisplay}
               </a>
 
               <a
                 href={`mailto:${companyEmail}`}
-                className="rounded-full border border-white/10 bg-white/[0.05] px-6 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.1]"
+                className="store-btn-secondary px-6 py-3"
               >
                 {companyEmail}
               </a>

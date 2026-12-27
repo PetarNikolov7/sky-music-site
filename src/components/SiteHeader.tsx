@@ -7,7 +7,7 @@ import { catalogCategories } from "@/data/products";
 
 type SiteHeaderProps = {
   categories?: typeof catalogCategories;
-  activePage?: "home" | "products" | "request";
+  activePage?: "home" | "products" | "request" | "information";
 };
 
 function makeCategoryLink(category: string) {

@@ -100,8 +100,8 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
       className="fixed bottom-5 right-5 z-[90] flex flex-col items-end gap-4 sm:bottom-7 sm:right-7"
     >
       {panelOpen && (
-        <div className="w-[min(340px,calc(100vw-2.5rem))] overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#090e18] shadow-2xl shadow-black/60">
-          <div className="border-b border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/50 to-black p-5">
+        <div className="w-[min(340px,calc(100vw-2.5rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/20">
+          <div className="border-b border-white/10 bg-[#0b182f] p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.28em] text-sky-300">
@@ -142,7 +142,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
           </div>
 
           <div className="grid gap-3 p-4">
-            <a href="tel:+359884211761" className="rounded-2xl bg-white px-5 py-4 text-sm font-bold text-slate-950">
+            <a href="tel:+359884211761" className="store-btn-primary px-5 py-4">
               Обади се · 0884 211 761
             </a>
             <a
@@ -150,7 +150,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
               target="_blank"
               rel="noreferrer"
               onClick={closePanel}
-              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#25D366] px-5 py-4 text-sm font-black text-white transition hover:brightness-105"
+              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#087e43] px-5 py-4 text-sm font-bold text-white transition hover:brightness-105"
             >
               <span className="flex items-center gap-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg">
@@ -167,7 +167,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
               target="_blank"
               rel="noreferrer"
               onClick={closePanel}
-              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#168AFF] px-5 py-4 text-sm font-black text-white transition hover:brightness-110"
+              className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#1265c7] px-5 py-4 text-sm font-bold text-white transition hover:brightness-110"
             >
               <span className="flex items-center gap-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg">
@@ -180,8 +180,8 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
             </a>
           </div>
 
-          <div className="border-t border-white/10 px-5 py-4">
-            <p className="text-xs leading-5 text-slate-400">
+          <div className="border-t border-slate-200 px-5 py-4">
+            <p className="text-xs leading-5 text-slate-600">
               За поръчка използвайте формата „Поръчка / доставка“ на сайта.
             </p>
           </div>
@@ -194,7 +194,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
         onClick={togglePanel}
         aria-label={panelOpen ? "Затворете чата" : "Отворете чата"}
         aria-expanded={panelOpen}
-        className="group flex cursor-pointer items-center gap-3 rounded-full bg-gradient-to-r from-sky-400 to-blue-700 px-4 py-3.5 text-white shadow-2xl shadow-blue-950/60 transition hover:scale-[1.03] sm:px-5"
+        className="group flex cursor-pointer items-center gap-3 rounded-full bg-[#174de9] px-4 py-3.5 text-white shadow-lg shadow-blue-950/25 transition hover:scale-[1.03] sm:px-5"
       >
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl">
           💬

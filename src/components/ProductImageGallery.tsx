@@ -25,7 +25,7 @@ export default function ProductImageGallery({
 
   return (
     <div>
-      <div className="relative aspect-[1.15] max-h-[560px] overflow-hidden rounded-xl border border-slate-200 bg-[#f7f9fc]">
+      <div className="relative aspect-[1.15] max-h-[560px] overflow-hidden rounded-xl border border-black/25 bg-white">
         <Image
           src={selectedImage}
           alt={productName}
@@ -49,7 +49,7 @@ export default function ProductImageGallery({
                 className={
                   active
                     ? "relative aspect-[1.25] overflow-hidden rounded-lg border-2 border-blue-600 bg-white"
-                    : "relative aspect-[1.25] overflow-hidden rounded-lg border border-slate-200 bg-white opacity-90 transition hover:opacity-100"
+                    : "relative aspect-[1.25] overflow-hidden rounded-lg border border-black/25 bg-white opacity-90 transition hover:opacity-100"
                 }
                 aria-label={`Снимка ${index + 1} на ${productName}`}
                 aria-pressed={active}

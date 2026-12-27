@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="text-2xl font-black leading-tight text-white md:text-3xl">
+    <h2 className="text-2xl font-bold leading-tight text-[#10203a] md:text-3xl">
       {children}
     </h2>
   );
@@ -26,17 +26,17 @@ export default function DeliveryPaymentPage() {
       title="Доставка и плащане"
       intro="Информация за начина на получаване на продуктите, сроковете за изпращане и наличните начини на плащане при заявка през сайта на SKY MUSIC BG."
     >
-      <div className="space-y-10 text-sm leading-7 text-slate-300 md:text-base">
+      <div className="space-y-10 text-sm leading-7 text-slate-700 md:text-base">
         <section>
-          <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.08] p-5 md:p-6">
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
+          <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 md:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#174de9]">
               Важно
             </p>
 
-            <p className="mt-4 leading-7 text-slate-200">
+            <p className="mt-4 leading-7 text-slate-700">
               Изпращането на заявка през сайта не представлява автоматично
               потвърждение на поръчката. След получаване на заявката
-              представител на <strong className="text-white">Скаймюзик БГ ЕООД</strong>{" "}
+              представител на <strong className="text-[#10203a]">Скаймюзик БГ ЕООД</strong>{" "}
               ще се свърже с Вас за потвърждение на наличността, начина на
               получаване, стойността на доставката и плащането.
             </p>
@@ -71,11 +71,11 @@ export default function DeliveryPaymentPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-white/10 bg-black/20 p-5"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
-                <h3 className="font-black text-white">{item.title}</h3>
+                <h3 className="font-bold text-[#10203a]">{item.title}</h3>
 
-                <p className="mt-3 text-sm leading-6 text-slate-400">
+                <p className="mt-3 text-sm leading-6 text-slate-600">
                   {item.description}
                 </p>
               </div>
@@ -90,7 +90,7 @@ export default function DeliveryPaymentPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Цена на доставката</SectionTitle>
 
           <p>
@@ -105,12 +105,12 @@ export default function DeliveryPaymentPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Срок за изпращане</SectionTitle>
 
           <p>
             След потвърждение на заявката и наличността продуктът се изпраща
-            в срок до <strong className="text-white">5 работни дни</strong>,
+            в срок до <strong className="text-[#10203a]">5 работни дни</strong>,
             освен ако за конкретния продукт не бъде уговорен различен срок.
           </p>
 
@@ -120,36 +120,36 @@ export default function DeliveryPaymentPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Начини на плащане</SectionTitle>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-sky-300">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#174de9]">
                 При доставка
               </p>
 
-              <h3 className="mt-3 font-black text-white">Наложен платеж</h3>
+              <h3 className="mt-3 font-bold text-[#10203a]">Наложен платеж</h3>
 
-              <p className="mt-3 text-sm leading-6 text-slate-400">
+              <p className="mt-3 text-sm leading-6 text-slate-600">
                 Заплащате стойността на поръчката при получаване от куриера.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-sky-300">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#174de9]">
                 В магазина
               </p>
 
-              <h3 className="mt-3 font-black text-white">Плащане на място</h3>
+              <h3 className="mt-3 font-bold text-[#10203a]">Плащане на място</h3>
 
-              <p className="mt-3 text-sm leading-6 text-slate-400">
+              <p className="mt-3 text-sm leading-6 text-slate-600">
                 При лично вземане плащането се извършва във физическия магазин.
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p>
               Към момента сайтът не предлага онлайн плащане с карта и не
               приема плащане чрез банков превод през онлайн формата.
@@ -157,7 +157,7 @@ export default function DeliveryPaymentPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Преглед и тест при доставка</SectionTitle>
 
           <p>
@@ -168,11 +168,11 @@ export default function DeliveryPaymentPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Лично вземане от магазина</SectionTitle>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6">
-            <p className="font-black text-white">SKY MUSIC BG</p>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6">
+            <p className="font-bold text-[#10203a]">SKY MUSIC BG</p>
 
             <p className="mt-3">
               ул. Георги Баев 23
@@ -180,7 +180,7 @@ export default function DeliveryPaymentPage() {
               Бургас, България
             </p>
 
-            <div className="mt-5 grid gap-1 text-slate-400">
+            <div className="mt-5 grid gap-1 text-slate-600">
               <p>Понеделник – Петък: 10:00 – 18:00</p>
               <p>Събота: 10:00 – 13:00</p>
               <p>Неделя: Почивен ден</p>
@@ -188,8 +188,8 @@ export default function DeliveryPaymentPage() {
           </div>
         </section>
 
-        <section className="border-t border-white/10 pt-9">
-          <div className="rounded-[1.5rem] border border-white/10 bg-black/20 p-6">
+        <section className="border-t border-slate-200 pt-9">
+          <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-6">
             <SectionTitle>Въпроси относно доставка или плащане</SectionTitle>
 
             <p className="mt-5">
@@ -200,14 +200,14 @@ export default function DeliveryPaymentPage() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a
                 href={phoneLink}
-                className="rounded-full bg-white px-6 py-3 text-center text-sm font-black text-black transition hover:bg-slate-200"
+                className="store-btn-primary px-6 py-3"
               >
                 {phoneDisplay}
               </a>
 
               <a
                 href={`mailto:${email}`}
-                className="rounded-full border border-white/10 bg-white/[0.05] px-6 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.1]"
+                className="store-btn-secondary px-6 py-3"
               >
                 {email}
               </a>

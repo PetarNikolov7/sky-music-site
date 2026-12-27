@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="text-2xl font-black leading-tight text-white md:text-3xl">
+    <h2 className="text-2xl font-bold leading-tight text-[#10203a] md:text-3xl">
       {children}
     </h2>
   );
@@ -29,9 +29,9 @@ function BulletList({ items }: { items: string[] }) {
       {items.map((item) => (
         <div
           key={item}
-          className="flex gap-3 rounded-xl border border-white/10 bg-black/20 p-4"
+          className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
         >
-          <span className="mt-0.5 text-sky-300">•</span>
+          <span className="mt-0.5 text-[#174de9]">•</span>
           <p>{item}</p>
         </div>
       ))}
@@ -46,14 +46,14 @@ export default function TermsPage() {
       title="Общи условия"
       intro="Настоящите общи условия уреждат използването на сайта SKY MUSIC BG, изпращането на заявки за продукти и условията, приложими при последващо потвърждаване на покупка от Скаймюзик БГ ЕООД."
     >
-      <div className="space-y-10 text-sm leading-7 text-slate-300 md:text-base">
+      <div className="space-y-10 text-sm leading-7 text-slate-700 md:text-base">
         <section>
-          <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.08] p-5 md:p-6">
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
+          <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 md:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#174de9]">
               Важно за заявките през сайта
             </p>
 
-            <p className="mt-4 leading-7 text-slate-200">
+            <p className="mt-4 leading-7 text-slate-700">
               Изпращането на форма чрез „Поръчка / доставка“ представлява
               заявка за покупка и контакт. Заявката не е автоматично
               потвърждение на наличност, доставка или сключена продажба. След
@@ -71,10 +71,10 @@ export default function TermsPage() {
             Сайтът SKY MUSIC BG се управлява от следния търговец:
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6">
-            <p className="text-lg font-black text-white">{companyName}</p>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6">
+            <p className="text-lg font-bold text-[#10203a]">{companyName}</p>
 
-            <div className="mt-4 grid gap-2 text-slate-300">
+            <div className="mt-4 grid gap-2 text-slate-700">
               <p>ЕИК: {companyNumber}</p>
               <p>Дружеството не е регистрирано по ДДС.</p>
               <p>Седалище и адрес на управление: {companyAddress}</p>
@@ -84,7 +84,7 @@ export default function TermsPage() {
                 Имейл: {" "}
                 <a
                   href={`mailto:${companyEmail}`}
-                  className="font-bold text-sky-300 transition hover:text-sky-200"
+                  className="font-bold text-[#174de9] transition hover:text-blue-800"
                 >
                   {companyEmail}
                 </a>
@@ -94,7 +94,7 @@ export default function TermsPage() {
                 Телефон: {" "}
                 <a
                   href={phoneLink}
-                  className="font-bold text-sky-300 transition hover:text-sky-200"
+                  className="font-bold text-[#174de9] transition hover:text-blue-800"
                 >
                   {phoneDisplay}
                 </a>
@@ -103,7 +103,7 @@ export default function TermsPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>2. Обхват и приемане на условията</SectionTitle>
 
           <p>
@@ -118,14 +118,14 @@ export default function TermsPage() {
             запознали с тези общи условия, с {" "}
             <Link
               href="/privacy"
-              className="font-black text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               Политиката за поверителност
             </Link>{" "}
             и с приложимата информация за {" "}
             <Link
               href="/delivery-payment"
-              className="font-black text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               доставка и плащане
             </Link>
@@ -133,7 +133,7 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>3. Продукти и информация в сайта</SectionTitle>
 
           <p>
@@ -152,7 +152,7 @@ export default function TermsPage() {
           />
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>4. Цени</SectionTitle>
 
           <p>
@@ -169,7 +169,7 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>5. Изпращане на заявка и потвърждаване на покупка</SectionTitle>
 
           <p>
@@ -198,13 +198,13 @@ export default function TermsPage() {
             ].map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-white/10 bg-black/20 p-5"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-sky-300">
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#174de9]">
                   {item.step}
                 </p>
-                <h3 className="mt-3 font-black text-white">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-400">
+                <h3 className="mt-3 font-bold text-[#10203a]">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
                   {item.text}
                 </p>
               </div>
@@ -217,14 +217,14 @@ export default function TermsPage() {
             изпращането, свържете се с нас възможно най-скоро на {" "}
             <a
               href={`mailto:${companyEmail}`}
-              className="font-bold text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               {companyEmail}
             </a>{" "}
             или на {" "}
             <a
               href={phoneLink}
-              className="font-bold text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               {phoneDisplay}
             </a>
@@ -232,26 +232,26 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>6. Начини на плащане</SectionTitle>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-sky-300">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#174de9]">
                 При доставка
               </p>
-              <h3 className="mt-3 font-black text-white">Наложен платеж</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-400">
+              <h3 className="mt-3 font-bold text-[#10203a]">Наложен платеж</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
                 Заплащате поръчката при получаване чрез избрания куриер.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-sky-300">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#174de9]">
                 При лично получаване
               </p>
-              <h3 className="mt-3 font-black text-white">Плащане в магазина</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-400">
+              <h3 className="mt-3 font-bold text-[#10203a]">Плащане в магазина</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
                 Плащането се извършва на място във физическия магазин.
               </p>
             </div>
@@ -263,12 +263,12 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>7. Доставка и лично вземане</SectionTitle>
 
           <p>
-            Доставка се предлага чрез <strong className="text-white">Еконт</strong>{" "}
-            и <strong className="text-white">Спиди</strong> до офис, автомат
+            Доставка се предлага чрез <strong className="text-[#10203a]">Еконт</strong>{" "}
+            и <strong className="text-[#10203a]">Спиди</strong> до офис, автомат
             или адрес, когато съответната услуга е налична. Клиентът може също
             да получи потвърдена поръчка лично от магазина на ул. Георги Баев
             23, Бургас, България.
@@ -282,12 +282,12 @@ export default function TermsPage() {
             ]}
           />
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p>
               Подробна информация ще намерите на страницата {" "}
               <Link
                 href="/delivery-payment"
-                className="font-black text-sky-300 transition hover:text-sky-200"
+                className="font-bold text-[#174de9] transition hover:text-blue-800"
               >
                 „Доставка и плащане“
               </Link>
@@ -296,7 +296,7 @@ export default function TermsPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>8. Получаване, преглед и риск при доставка</SectionTitle>
 
           <p>
@@ -312,13 +312,13 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>9. Право на отказ при договор от разстояние</SectionTitle>
 
           <p>
             Когато сте потребител и покупката е сключена от разстояние, имате
             право да се откажете от договора в срок от {" "}
-            <strong className="text-white">14 дни</strong> от получаването на
+            <strong className="text-[#10203a]">14 дни</strong> от получаването на
             стоката, освен когато е приложимо законово изключение.
           </p>
 
@@ -329,13 +329,13 @@ export default function TermsPage() {
             друго.
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p>
               Подробни условия и стандартен формуляр са публикувани на
               страницата {" "}
               <Link
                 href="/returns-claims"
-                className="font-black text-sky-300 transition hover:text-sky-200"
+                className="font-bold text-[#174de9] transition hover:text-blue-800"
               >
                 „Отказ, връщане и рекламации“
               </Link>
@@ -344,12 +344,12 @@ export default function TermsPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>10. Рекламации и законова гаранция</SectionTitle>
 
           <p>
             За стоките се прилага законова гаранция за съответствие за срок от
-            <strong className="text-white"> 2 години</strong> от получаването
+            <strong className="text-[#10203a]"> 2 години</strong> от получаването
             им. При дефект или несъответствие можете да предявите рекламация
             пред {companyName}.
           </p>
@@ -358,7 +358,7 @@ export default function TermsPage() {
             Рекламации могат да бъдат изпращани на {" "}
             <a
               href={`mailto:${companyEmail}`}
-              className="font-bold text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               {companyEmail}
             </a>{" "}
@@ -370,7 +370,7 @@ export default function TermsPage() {
             публикувана на страницата {" "}
             <Link
               href="/returns-claims"
-              className="font-black text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               „Отказ, връщане и рекламации“
             </Link>
@@ -378,7 +378,7 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>11. Лични данни и комуникация</SectionTitle>
 
           <p>
@@ -388,7 +388,7 @@ export default function TermsPage() {
             получателите и правата Ви са публикувани в {" "}
             <Link
               href="/privacy"
-              className="font-black text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               Политиката за поверителност
             </Link>
@@ -402,7 +402,7 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>12. Бисквитки и външни услуги</SectionTitle>
 
           <p>
@@ -417,7 +417,7 @@ export default function TermsPage() {
             посетителя. Повече информация е достъпна в {" "}
             <Link
               href="/cookies"
-              className="font-black text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               Политиката за бисквитки
             </Link>
@@ -425,7 +425,7 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>13. Права върху съдържанието</SectionTitle>
 
           <p>
@@ -443,7 +443,7 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>14. Приложимо право и разрешаване на спорове</SectionTitle>
 
           <p>
@@ -464,13 +464,13 @@ export default function TermsPage() {
             href="https://kzp.bg/"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex rounded-full border border-white/10 bg-white/[0.05] px-5 py-3 text-sm font-black text-white transition hover:border-sky-400/30 hover:bg-white/[0.1]"
+            className="inline-flex rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#10203a] transition hover:border-blue-300 hover:bg-blue-50"
           >
             Посетете сайта на КЗП →
           </a>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>15. Промени в общите условия</SectionTitle>
 
           <p>
@@ -487,8 +487,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="border-t border-white/10 pt-9">
-          <div className="rounded-[1.5rem] border border-sky-400/20 bg-sky-400/[0.07] p-6">
+        <section className="border-t border-slate-200 pt-9">
+          <div className="rounded-[1.5rem] border border-blue-200 bg-blue-50 p-6">
             <SectionTitle>Контакт с търговеца</SectionTitle>
 
             <p className="mt-5">
@@ -499,14 +499,14 @@ export default function TermsPage() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a
                 href={phoneLink}
-                className="rounded-full bg-white px-6 py-3 text-center text-sm font-black text-black transition hover:bg-slate-200"
+                className="store-btn-primary px-6 py-3"
               >
                 {phoneDisplay}
               </a>
 
               <a
                 href={`mailto:${companyEmail}`}
-                className="rounded-full border border-white/10 bg-white/[0.05] px-6 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.1]"
+                className="store-btn-secondary px-6 py-3"
               >
                 {companyEmail}
               </a>

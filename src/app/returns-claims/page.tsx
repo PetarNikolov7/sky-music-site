@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="text-2xl font-black leading-tight text-white md:text-3xl">
+    <h2 className="text-2xl font-bold leading-tight text-[#10203a] md:text-3xl">
       {children}
     </h2>
   );
@@ -28,19 +28,19 @@ export default function ReturnsClaimsPage() {
       title="Отказ, връщане и рекламации"
       intro="Информация за упражняване право на отказ при дистанционни покупки, връщане на получени стоки и предявяване на рекламация при дефект или несъответствие."
     >
-      <div className="space-y-10 text-sm leading-7 text-slate-300 md:text-base">
+      <div className="space-y-10 text-sm leading-7 text-slate-700 md:text-base">
         <section>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.08] p-5 md:p-6">
-              <p className="text-xs font-black uppercase tracking-[0.24em] text-sky-300">
+            <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 md:p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#174de9]">
                 Отказ от покупка
               </p>
 
-              <h2 className="mt-4 text-xl font-black text-white">
+              <h2 className="mt-4 text-xl font-bold text-[#10203a]">
                 До 14 дни при договор от разстояние
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-slate-300">
+              <p className="mt-4 text-sm leading-7 text-slate-700">
                 Когато договорът за покупка е сключен от разстояние, като
                 потребител имате право да се откажете от него в законоустановения
                 срок, без да посочвате причина, освен когато е приложимо
@@ -48,16 +48,16 @@ export default function ReturnsClaimsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6">
-              <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-400">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-600">
                 Рекламация
               </p>
 
-              <h2 className="mt-4 text-xl font-black text-white">
+              <h2 className="mt-4 text-xl font-bold text-[#10203a]">
                 При дефект или несъответствие
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-slate-300">
+              <p className="mt-4 text-sm leading-7 text-slate-700">
                 При установено несъответствие или дефект можете да предявите
                 рекламация. Законова гаранция за съответствие се прилага за
                 срок от 2 години от получаването на стоката.
@@ -66,13 +66,13 @@ export default function ReturnsClaimsPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Право на отказ при дистанционна покупка</SectionTitle>
 
           <p>
             Когато след изпратена заявка бъде потвърдена и сключена покупка от
             разстояние, потребителят има право да се откаже от договора в срок
-            от <strong className="text-white">14 дни</strong>, считано от
+            от <strong className="text-[#10203a]">14 дни</strong>, считано от
             датата, на която потребителят или посочено от него трето лице,
             различно от превозвача, е получило стоката.
           </p>
@@ -83,8 +83,8 @@ export default function ReturnsClaimsPage() {
             начин като правото на отказ при договор от разстояние.
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 md:p-6">
-            <p className="font-black text-white">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+            <p className="font-bold text-[#10203a]">
               Как да ни уведомите за отказ
             </p>
 
@@ -95,7 +95,7 @@ export default function ReturnsClaimsPage() {
 
             <a
               href={`mailto:${companyEmail}`}
-              className="mt-3 inline-flex font-black text-sky-300 transition hover:text-sky-200"
+              className="mt-3 inline-flex font-bold text-[#174de9] transition hover:text-blue-800"
             >
               {companyEmail}
             </a>
@@ -108,23 +108,23 @@ export default function ReturnsClaimsPage() {
           </div>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Връщане на стоката</SectionTitle>
 
           <p>
             След като ни уведомите за решението си да се откажете от договор от
             разстояние, трябва да изпратите или предадете стоката обратно без
             неоправдано забавяне и не по-късно от{" "}
-            <strong className="text-white">14 дни</strong> от датата на
+            <strong className="text-[#10203a]">14 дни</strong> от датата на
             уведомяването.
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6">
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-sky-300">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#174de9]">
               Адрес за връщане
             </p>
 
-            <p className="mt-4 text-lg font-black text-white">{companyName}</p>
+            <p className="mt-4 text-lg font-bold text-[#10203a]">{companyName}</p>
 
             <p className="mt-2">
               {returnAddress}
@@ -136,7 +136,7 @@ export default function ReturnsClaimsPage() {
               Телефон за контакт:{" "}
               <a
                 href={phoneLink}
-                className="font-bold text-sky-300 transition hover:text-sky-200"
+                className="font-bold text-[#174de9] transition hover:text-blue-800"
               >
                 {phoneDisplay}
               </a>
@@ -155,7 +155,7 @@ export default function ReturnsClaimsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Състояние на върнатата стока</SectionTitle>
 
           <p>
@@ -173,7 +173,7 @@ export default function ReturnsClaimsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Възстановяване на платени суми</SectionTitle>
 
           <p>
@@ -186,14 +186,14 @@ export default function ReturnsClaimsPage() {
 
           <p>
             Възстановяването се извършва в законоустановения срок до{" "}
-            <strong className="text-white">14 дни</strong> от уведомяването за
+            <strong className="text-[#10203a]">14 дни</strong> от уведомяването за
             отказ. Когато е приложимо, можем да задържим възстановяването до
             получаване на стоката обратно или до представяне на доказателство,
             че тя е изпратена, в зависимост от това кое настъпи по-рано.
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Кога правото на отказ може да не се прилага</SectionTitle>
 
           <p>
@@ -211,9 +211,9 @@ export default function ReturnsClaimsPage() {
             ].map((item) => (
               <div
                 key={item}
-                className="flex gap-3 rounded-xl border border-white/10 bg-black/20 p-4"
+                className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
               >
-                <span className="mt-0.5 text-sky-300">•</span>
+                <span className="mt-0.5 text-[#174de9]">•</span>
                 <p>{item}</p>
               </div>
             ))}
@@ -225,13 +225,13 @@ export default function ReturnsClaimsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Рекламации и законова гаранция</SectionTitle>
 
           <p>
             За всички продавани стоки се прилага законова гаранция за
             съответствие със сключения договор за продажба за срок от{" "}
-            <strong className="text-white">2 години</strong> от получаването им.
+            <strong className="text-[#10203a]">2 години</strong> от получаването им.
           </p>
 
           <p>
@@ -240,15 +240,15 @@ export default function ReturnsClaimsPage() {
             препоръчваме рекламацията да бъде изпратена писмено на{" "}
             <a
               href={`mailto:${companyEmail}`}
-              className="font-bold text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               {companyEmail}
             </a>
             .
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-5 md:p-6">
-            <p className="font-black text-white">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:p-6">
+            <p className="font-bold text-[#10203a]">
               При рекламация приложете, когато е приложимо:
             </p>
 
@@ -262,7 +262,7 @@ export default function ReturnsClaimsPage() {
                 "предпочитано разрешение на рекламацията.",
               ].map((item) => (
                 <li key={item} className="flex gap-3">
-                  <span className="text-sky-300">•</span>
+                  <span className="text-[#174de9]">•</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -279,7 +279,7 @@ export default function ReturnsClaimsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Повреда при доставка</SectionTitle>
 
           <p>
@@ -295,7 +295,7 @@ export default function ReturnsClaimsPage() {
           </p>
         </section>
 
-        <section className="space-y-5 border-t border-white/10 pt-9">
+        <section className="space-y-5 border-t border-slate-200 pt-9">
           <SectionTitle>Стандартен формуляр за упражняване право на отказ</SectionTitle>
 
           <p>
@@ -303,14 +303,14 @@ export default function ReturnsClaimsPage() {
             от разстояние. Копирайте текста, попълнете данните и го изпратете на{" "}
             <a
               href={`mailto:${companyEmail}`}
-              className="font-bold text-sky-300 transition hover:text-sky-200"
+              className="font-bold text-[#174de9] transition hover:text-blue-800"
             >
               {companyEmail}
             </a>
             .
           </p>
 
-          <div className="rounded-2xl border border-white/10 bg-black/30 p-5 text-sm leading-7 text-slate-300 md:p-7">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm leading-7 text-slate-700 md:p-7">
             <p>
               До: {companyName}
               <br />
@@ -324,7 +324,7 @@ export default function ReturnsClaimsPage() {
               договор от разстояние за следната стока/стоки:
             </p>
 
-            <div className="mt-5 space-y-3 text-slate-400">
+            <div className="mt-5 space-y-3 text-slate-600">
               <p>Стока/стоки: ...................................................................</p>
               <p>Дата на поръчката: ...........................................................</p>
               <p>Дата на получаване: .........................................................</p>
@@ -337,8 +337,8 @@ export default function ReturnsClaimsPage() {
           </div>
         </section>
 
-        <section className="border-t border-white/10 pt-9">
-          <div className="rounded-[1.5rem] border border-sky-400/20 bg-sky-400/[0.07] p-6">
+        <section className="border-t border-slate-200 pt-9">
+          <div className="rounded-[1.5rem] border border-blue-200 bg-blue-50 p-6">
             <SectionTitle>Контакт за отказ или рекламация</SectionTitle>
 
             <p className="mt-5">
@@ -349,14 +349,14 @@ export default function ReturnsClaimsPage() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a
                 href={phoneLink}
-                className="rounded-full bg-white px-6 py-3 text-center text-sm font-black text-black transition hover:bg-slate-200"
+                className="store-btn-primary px-6 py-3"
               >
                 {phoneDisplay}
               </a>
 
               <a
                 href={`mailto:${companyEmail}`}
-                className="rounded-full border border-white/10 bg-white/[0.05] px-6 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.1]"
+                className="store-btn-secondary px-6 py-3"
               >
                 {companyEmail}
               </a>
