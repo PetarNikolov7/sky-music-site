@@ -276,3 +276,50 @@ a {
  .request-layout{padding:16px 0 12px}
  .request-field{padding:11px 12px}
 }
+
+/* Shared storefront navigation and contact widget. */
+.header-catalog-dropdown{width:320px;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #dfe5ef;border-radius:12px;background:#fff;color:#10203a;padding:10px;box-shadow:0 12px 32px #10203a26;text-align:left}
+.header-category-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:7px;color:#10203a;font-size:14px;font-weight:650;line-height:1.35;transition:background .16s,color .16s}
+.header-category-link>span{flex:none;color:#62718a;font-size:16px;line-height:1}
+.header-category-link:hover,.header-category-link.is-active,.header-category-link:focus-visible{background:#e8efff;color:#174de9}
+.header-category-link.is-active>span{color:#174de9}
+.header-category-children{display:grid;gap:2px;margin:4px 0 8px 14px;padding-left:9px;border-left:2px solid #d9e4fc}
+.header-subcategory-link{display:block;color:#42516d;border-radius:6px;padding:8px 10px;font-size:13px;font-weight:500;line-height:1.45;overflow-wrap:anywhere;transition:background .16s,color .16s}
+.header-subcategory-link:hover,.header-subcategory-link:focus-visible{background:#edf3ff;color:#174de9}
+.header-all-categories{display:block;margin-top:8px;padding:11px 12px;text-align:center;border-top:1px solid #e0e6f0;color:#174de9;font-weight:700;font-size:13px}
+.header-all-categories:hover{background:#f4f7fc;border-radius:6px}
+.contact-chat{position:fixed;right:clamp(16px,2.4vw,28px);bottom:max(18px,env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#10203a}
+.contact-chat :is(button,a,h2,p){font-family:inherit;letter-spacing:normal}
+.contact-chat svg{width:24px;height:24px;flex-shrink:0}
+.contact-chat-launcher{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 18px;background:#174de9;color:white;font-size:14px;font-weight:700;border:1px solid #174de9;border-radius:12px;box-shadow:0 5px 18px #13378938;cursor:pointer;transition:background .18s,box-shadow .18s,transform .18s}
+.contact-chat-launcher:hover{background:#123bb6;box-shadow:0 7px 22px #13378950;transform:translateY(-2px)}
+.contact-chat-launcher svg{width:25px;height:25px}
+.contact-chat-panel{width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain;border:1px solid #dfe5ef;border-radius:14px;background:white;box-shadow:0 12px 36px #10203a2c;animation:contact-panel-in .18s ease-out}
+@keyframes contact-panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.contact-chat-heading{border-top:4px solid #174de9;padding:16px 16px 13px;border-bottom:1px solid #e5eaf2}
+.contact-chat-heading-row{display:flex;gap:12px;align-items:center}
+.contact-chat-heading-icon{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:9px;background:#e8efff;color:#174de9}
+.contact-chat-heading h2{color:#10203a;font-size:19px;font-weight:750;line-height:1.25}
+.contact-chat-heading-row p{font-size:11px;color:#64748b;font-weight:650;margin-top:3px}
+.contact-chat-close{display:grid;place-items:center;width:34px;height:34px;color:#64748b;border-radius:8px;cursor:pointer}
+.contact-chat-close:hover{background:#f0f3f8;color:#10203a}
+.contact-chat-close svg{width:18px;height:18px}
+.contact-chat-intro{font-size:13px;line-height:1.5;color:#52617a;margin-top:13px}
+.contact-chat-product{background:#f2f6ff;border:1px solid #dce6fc;padding:10px 12px;border-radius:8px;margin-top:14px;overflow-wrap:anywhere}
+.contact-chat-product p{font-size:11px;font-weight:650;color:#174de9;margin-bottom:4px}
+.contact-chat-product strong{font-size:13px;line-height:1.5;display:block;color:#10203a}
+.contact-chat-options{display:grid;gap:8px;padding:12px 15px}
+.contact-chat-option{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;gap:11px;align-items:center;min-height:63px;padding:9px 10px;border:1px solid #e0e6f0;border-radius:9px;background:#fff;transition:background .18s,border-color .18s}
+.contact-chat-option:hover{background:#f7f9fd;border-color:#a9c1ef}
+.contact-chat-option>svg{width:16px;height:16px;color:#718096}
+.contact-chat-option-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:8px}
+.contact-chat-option-icon.phone,.contact-chat-option-icon.messenger{color:#174de9;background:#e8efff}
+.contact-chat-option-icon.whatsapp{color:#087842;background:#e1f6eb}
+.contact-chat-option strong,.contact-chat-option small{display:block;line-height:1.45}
+.contact-chat-option strong{font-size:14px;color:#10203a;font-weight:700}
+.contact-chat-option small{font-size:12px;color:#62718a;margin-top:2px}
+.contact-chat-footer{padding:10px 16px 14px;border-top:1px solid #e5eaf2;color:#64748b;font-size:11px;line-height:1.5}
+.contact-chat-footer a{color:#174de9;font-weight:650}
+.contact-chat :focus-visible{outline:2px solid #174de9;outline-offset:3px}
+@media(max-width:640px){.contact-chat-launcher{min-height:48px;width:48px;justify-content:center;padding:0;border-radius:11px}.contact-chat-launcher>span{display:none}.contact-chat-panel{max-height:calc(100dvh - 95px)}}
+@media(prefers-reduced-motion:reduce){.contact-chat *{animation:none!important;transition:none!important}}

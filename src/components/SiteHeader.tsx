@@ -170,7 +170,7 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                     : "pointer-events-none -translate-y-2 opacity-0"
                 }`}
               >
-                <div className="w-[320px] max-h-[calc(100dvh-110px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#090e18] p-3 shadow-2xl shadow-black/30">
+                <div className="header-catalog-dropdown">
                   <div className="grid gap-1" aria-label="Категории в каталога">
                     {categories.map((category) => {
                       const active = category.name === hoveredCategoryName;
@@ -183,20 +183,20 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                             onClick={closeProductsMenu}
                             aria-expanded={active}
                             className={active
-                              ? "flex items-center justify-between rounded-xl bg-sky-400 px-3 py-2.5 text-sm font-bold text-black"
-                              : "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"}
+                              ? "header-category-link is-active"
+                              : "header-category-link"}
                           >
                             {category.name}
                             <span aria-hidden>{active ? "▾" : "›"}</span>
                           </Link>
                           {active && category.subcategories.length > 0 && (
-                            <div className="mt-1 mb-2 grid gap-0.5 border-l border-sky-400/40 pl-3 ml-3" data-category-submenu={category.name}>
+                            <div className="header-category-children" data-category-submenu={category.name}>
                               {category.subcategories.map((subcategory) => (
                                 <Link
                                   key={subcategory}
                                   href={makeSubcategoryLink(category.name, subcategory)}
                                   onClick={closeProductsMenu}
-                                  className="rounded-lg px-2 py-2 text-sm leading-5 text-slate-300 transition hover:bg-white/10 hover:text-sky-200"
+                                  className="header-subcategory-link"
                                 >
                                   {subcategory}
                                 </Link>
@@ -207,7 +207,7 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                       );
                     })}
                   </div>
-                  <Link href="/products" onClick={closeProductsMenu} className="mt-3 block rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10">
+                  <Link href="/products" onClick={closeProductsMenu} className="header-all-categories">
                     Всички категории →
                   </Link>
                 </div>
@@ -245,8 +245,8 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
       </header>
 
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-[#05070d] text-white lg:hidden">
-          <div className="shrink-0 border-b border-white/10 px-5 py-4 md:px-8">
+        <div className="fixed inset-0 z-[100] flex flex-col bg-white text-[#10203a] lg:hidden">
+          <div className="shrink-0 bg-[#0b182f] border-b border-white/10 px-5 py-4 md:px-8">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
               <Link
                 href="/"
@@ -282,23 +282,24 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                 onClick={closeMobileMenu}
                 className={
                   activePage === "home"
-                    ? "rounded-2xl bg-sky-400 px-5 py-4 font-black text-black"
-                    : "rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 font-bold text-white"
+                    ? "rounded-lg border border-[#c6d6ff] bg-[#e8efff] px-5 py-4 font-bold text-[#174de9]"
+                    : "rounded-lg border border-[#e0e6f0] bg-white px-5 py-4 font-bold text-[#10203a] hover:bg-[#f4f7fc]"
                 }
               >
                 Начало
               </Link>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04]">
+              <div className="rounded-lg border border-[#e0e6f0] bg-white">
                 <button
                   type="button"
                   onClick={toggleMobileProducts}
-                  className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left font-black text-white"
+                  aria-expanded={mobileProductsOpen}
+                  className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left font-bold text-[#10203a]"
                 >
                   <span>Продукти</span>
 
                   <span
-                    className={`text-sm text-sky-300 transition ${
+                    className={`text-sm text-[#174de9] transition ${
                       mobileProductsOpen ? "rotate-180" : ""
                     }`}
                   >
@@ -307,11 +308,11 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                 </button>
 
                 {mobileProductsOpen && (
-                  <div className="border-t border-white/10 p-3">
+                  <div className="border-t border-[#e0e6f0] p-3">
                     <Link
                       href="/products"
                       onClick={closeMobileMenu}
-                      className="mb-3 block rounded-xl bg-sky-400/10 px-4 py-3 text-sm font-black text-sky-200 transition hover:bg-sky-400/20"
+                      className="mb-3 block rounded-lg bg-[#edf3ff] px-4 py-3 text-sm font-bold text-[#174de9] transition hover:bg-[#dce8ff]"
                     >
                       Всички категории →
                     </Link>
@@ -328,16 +329,17 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                               onClick={() =>
                                 toggleMobileCategory(category.name)
                               }
+                              aria-expanded={expanded}
                               className={
                                 expanded
-                                  ? "flex w-full cursor-pointer items-center justify-between rounded-xl bg-white/10 px-4 py-3 text-left text-sm font-black text-white"
-                                  : "flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-bold text-slate-300 transition hover:bg-white/5 hover:text-white"
+                                  ? "flex w-full cursor-pointer items-center justify-between rounded-lg bg-[#e8efff] px-4 py-3 text-left text-sm font-bold text-[#174de9]"
+                                  : "flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-3 text-left text-sm font-bold text-[#10203a] transition hover:bg-[#f4f7fc]"
                               }
                             >
                               <span>{category.name}</span>
 
                               <span
-                                className={`text-sky-300 transition ${
+                                className={`text-[#174de9] transition ${
                                   expanded ? "rotate-90" : ""
                                 }`}
                               >
@@ -346,11 +348,11 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                             </button>
 
                             {expanded && (
-                              <div className="mx-2 mb-3 mt-1 rounded-xl border border-white/10 bg-black/30 p-2">
+                              <div className="mx-2 mb-3 mt-1 rounded-lg border border-[#e0e6f0] bg-[#f7f9fc] p-2">
                                 <Link
                                   href={makeCategoryLink(category.name)}
                                   onClick={closeMobileMenu}
-                                  className="mb-2 block rounded-lg border border-sky-400/15 bg-sky-400/10 px-3 py-3 text-sm font-bold text-sky-200"
+                                  className="mb-2 block rounded-lg border border-[#d6e2fc] bg-white px-3 py-3 text-sm font-bold text-[#174de9]"
                                 >
                                   Подкатегории в {category.name} →
                                 </Link>
@@ -363,7 +365,7 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                                       subcategory,
                                     )}
                                     onClick={closeMobileMenu}
-                                    className="block rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/5 hover:text-white"
+                                    className="block rounded-lg px-3 py-2.5 text-sm text-[#42516d] transition hover:bg-[#e8efff] hover:text-[#174de9]"
                                   >
                                     {subcategory}
                                   </Link>
@@ -381,7 +383,7 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
               <Link
                 href="/#brands"
                 onClick={closeMobileMenu}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 font-bold text-white"
+                className="rounded-lg border border-[#e0e6f0] bg-white px-5 py-4 font-bold text-[#10203a] hover:bg-[#f4f7fc]"
               >
                 Марки
               </Link>
@@ -389,7 +391,7 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
               <Link
                 href="/#contact"
                 onClick={closeMobileMenu}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 font-bold text-white"
+                className="rounded-lg border border-[#e0e6f0] bg-white px-5 py-4 font-bold text-[#10203a] hover:bg-[#f4f7fc]"
               >
                 Контакти
               </Link>
@@ -399,8 +401,8 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                 onClick={closeMobileMenu}
                 className={
                   activePage === "request"
-                    ? "rounded-2xl bg-sky-400 px-5 py-4 font-black text-black"
-                    : "rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 font-bold text-white"
+                    ? "rounded-lg border border-[#c6d6ff] bg-[#e8efff] px-5 py-4 font-bold text-[#174de9]"
+                    : "rounded-lg border border-[#e0e6f0] bg-white px-5 py-4 font-bold text-[#10203a] hover:bg-[#f4f7fc]"
                 }
               >
                 Поръчка / доставка
