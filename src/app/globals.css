@@ -100,8 +100,9 @@ a {
 .store-heading h2,.store-band h2,.store-brands h2{font-size:clamp(27px,3vw,44px);font-weight:700;letter-spacing:-.04em}
 .store-heading a{color:#174de9;font-weight:600;text-align:right}
 .store-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
-.store-product{display:flex;flex-direction:column;min-width:0;gap:7px}
-.store-product-image{background:#f4f6fa;aspect-ratio:1.2;position:relative;border-radius:12px;display:grid;place-items:center;color:#6b7b93;overflow:hidden}
+.store-product{display:flex;flex-direction:column;min-width:0;gap:7px;padding:clamp(8px,1vw,12px);background:#fff;border:1px solid #0004;border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.store-product:hover{border-color:#0007;box-shadow:0 10px 28px #142b5110}
+.store-product-image{background:#fff;aspect-ratio:1.2;position:relative;border-radius:12px;display:grid;place-items:center;color:#6b7b93;overflow:hidden}
 .store-product-image img{object-fit:contain;padding:18px;transition:transform .3s}
 .store-product:hover img{transform:scale(1.05)}
 .store-product p{color:#65718a;font-size:13px}
@@ -163,9 +164,9 @@ a {
 .catalog-mobile-toggle{display:none}
 .catalog-results{scroll-margin-top:100px;min-width:0}
 .catalog-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px}
-.catalog-card{display:flex;flex-direction:column;min-width:0;border:1px solid #e4e9f2;border-radius:12px;overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s}
-.catalog-card:hover{border-color:#afc5f8;box-shadow:0 10px 28px #142b5110}
-.catalog-photo{position:relative;display:grid;place-items:center;aspect-ratio:1.15;background:#f5f7fb;overflow:hidden}
+.catalog-card{display:flex;flex-direction:column;min-width:0;border:1px solid #0004;border-radius:12px;overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s}
+.catalog-card:hover{border-color:#0007;box-shadow:0 10px 28px #142b5110}
+.catalog-photo{position:relative;display:grid;place-items:center;aspect-ratio:1.15;background:#fff;overflow:hidden}
 .catalog-photo img{object-fit:contain;padding:12px;transition:transform .28s}
 .catalog-card:hover .catalog-photo img{transform:scale(1.045)}
 .catalog-placeholder,.product-no-photo{display:grid;place-items:center;color:#8998ae;font-size:15px;font-weight:700;letter-spacing:.04em}
