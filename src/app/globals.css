@@ -98,6 +98,7 @@ a {
 .store-slide:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ddebfff5,#ddebffd9 32%,#ddebff00 72%);pointer-events:none}
 .store-slide.dark{color:white}
 .store-slide.dark:after{background:linear-gradient(90deg,#111a31f5,#111a31a6 38%,transparent 75%)}
+.store-slide.dark.campaign:after{background:linear-gradient(90deg,#08172f75 0%,#08172f45 34%,transparent 68%)}
 .store-slide-copy{position:relative;z-index:1;max-width:55%;padding:0 5% 40px var(--hero-inset)}
 .store-slide-copy p{font-size:clamp(14px,1.3vw,20px);font-weight:600;margin-bottom:12px}
 .store-slide-copy :is(h1,h2){font-size:clamp(36px,5vw,76px);font-weight:750;line-height:1.04;letter-spacing:-.05em;margin-bottom:25px}
@@ -160,6 +161,7 @@ a {
 .storefront :focus-visible{outline:3px solid #5894ff;outline-offset:3px}
 @media(max-width:980px){.store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.store-categories{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:640px){.store-search label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.store-search{gap:6px}.store-search button{padding:12px}.store-departments{gap:6px 15px;font-size:13px}.store-hero{height:470px}.store-slide{align-items:flex-start}.store-hero-image{object-position:70% bottom;height:66%!important;top:auto!important}.store-slide:after{background:linear-gradient(180deg,#ddebff 0%,#ddebff 30%,#ddebff00 70%)}.store-slide.dark:after{background:linear-gradient(180deg,#111a31 0%,#111a31 30%,transparent 70%)}.store-slide.dark{background:#111a31}.store-slide-copy{max-width:100%;padding:24px 20px}.store-slide-copy :is(h1,h2){font-size:39px;margin-bottom:15px}.store-slide-copy p{margin-bottom:8px}.store-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.store-categories{gap:8px;margin-bottom:34px}.store-categories a{font-size:11px}.store-band{grid-template-columns:1fr}.store-band img{height:190px}.store-heading a{font-size:13px}.store-product-image img{padding:8px}}
+@media(max-width:640px){.store-slide.dark.campaign{background:#071526}.store-slide.campaign .store-hero-image{object-position:88% bottom}.store-slide.dark.campaign:after{background:linear-gradient(180deg,#071526 0%,#071526 32%,#07152600 67%)}}
 @media(prefers-reduced-motion:reduce){.storefront *, .storefront *:before,.storefront *:after{animation:none!important;transition:none!important}}
 
 /* Catalog and product detail use the same palette and typography as the V9 home. */
