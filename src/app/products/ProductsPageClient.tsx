@@ -3,10 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import type { FormEvent, ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import ChatInquiryButton from "@/components/ChatInquiryButton";
 import SiteHeader from "@/components/SiteHeader";
 import { compareCatalogPrices, priceInEuro } from "@/lib/catalog/displayPrice";
+import { createCatalogMatcher, indexCatalogProduct, parseCatalogPriceParam } from "@/lib/catalog/catalogSearch";
 
 export type ProductsPageCatalogCategory = { name: string; subcategories: string[] };
 export type ProductsPageProduct = {
@@ -27,13 +29,25 @@ const categoryImages:Record<string,string> = {
 const pageSize = 24;
 const productHref = (id:string) => "/products/"+encodeURIComponent(id);
 const requestHref = (p:ProductsPageProduct) => "/request?"+new URLSearchParams({product:p.name,productSlug:p.id}).toString();
-function catalogHref(category:string,subcategory:string,brand:string,search:string) {
+type FilterState = { category:string; subcategory:string; brand:string; q:string; min:string; max:string; sort:string };
+function catalogHref(state:FilterState) {
   const params=new URLSearchParams();
-  if(category)params.set("category",category);
-  if(category&&subcategory)params.set("subcategory",subcategory);
-  if(brand)params.set("brand",brand);
-  if(search.trim())params.set("q",search.trim());
+  if(state.category)params.set("category",state.category);
+  if(state.category&&state.subcategory)params.set("subcategory",state.subcategory);
+  if(state.brand)params.set("brand",state.brand);
+  if(state.q.trim())params.set("q",state.q.trim());
+  if(state.min)params.set("min",state.min);
+  if(state.max)params.set("max",state.max);
+  if(state.sort!=="recommended")params.set("sort",state.sort);
   return "/products"+(params.size?"?"+params.toString():"");
+}
+
+function FilterLink({href,className,children,onSelect}:{href:string;className?:string;children:ReactNode;onSelect?:()=>void}) {
+  return <Link href={href} className={className} prefetch={false} onNavigate={event=>{
+    event.preventDefault();
+    onSelect?.();
+    window.history.pushState(null,"",href);
+  }}>{children}</Link>;
 }
 
 function ProductCard({product:p}:{product:ProductsPageProduct}) {
@@ -58,15 +72,10 @@ function ProductCard({product:p}:{product:ProductsPageProduct}) {
   </article>
 }
 
-type ResultProps={products:ProductsPageProduct[];clear:()=>void;sort:string;setSort:(v:string)=>void;budget:string;setBudget:(v:string)=>void};
-function ProductResults({products,clear,sort,setSort,budget,setBudget}:ResultProps) {
+type ResultProps={products:ProductsPageProduct[];clear:()=>void;sort:string;setSort:(v:string)=>void};
+function ProductResults({products,clear,sort,setSort}:ResultProps) {
   const [page,setPage]=useState(1);
-  const items=useMemo(()=>{
-    const list=products.filter(p=>{const amount=priceInEuro(p.price);return !budget||(amount!==null&&amount<=Number(budget))});
-    if(sort==="low"||sort==="high")return [...list].sort((a,b)=>compareCatalogPrices(a.price,b.price,sort==="high"));
-    if(sort==="name")return [...list].sort((a,b)=>a.name.localeCompare(b.name,"bg"));
-    return [...list].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
-  },[products,budget,sort]);
+  const items=products;
   const pages=Math.max(1,Math.ceil(items.length/pageSize));
   const current=Math.min(page,pages);
   const move=(next:number)=>{
@@ -75,13 +84,12 @@ function ProductResults({products,clear,sort,setSort,budget,setBudget}:ResultPro
   };
   return <section id="catalog-results" className="catalog-results" aria-label="Продукти">
     <div className="catalog-toolbar">
-      <p aria-live="polite"><strong>{items.length}</strong> {items.length===1?"продукт":"продукта"}</p>
+      <p aria-live="polite"><strong>{items.length}</strong> {items.length===1?"продукт":"продукта"}{items.length>pageSize&&<span className="catalog-result-range"> · {(current-1)*pageSize+1}–{Math.min(current*pageSize,items.length)}</span>}</p>
       <div className="catalog-sort">
-        <label><span>Бюджет</span><select value={budget} onChange={e=>{setBudget(e.target.value);setPage(1)}}><option value="">Всички цени</option>{[50,100,150,250,500,1000,2000].map(v=><option key={v} value={v}>До {v} €</option>)}</select></label>
-        <label><span>Сортиране</span><select value={sort} onChange={e=>{setSort(e.target.value);setPage(1)}}><option value="recommended">Препоръчани</option><option value="low">Най-ниска цена</option><option value="high">Най-висока цена</option><option value="name">Име А–Я</option></select></label>
+        <label><span>Сортиране</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">Препоръчани</option><option value="low">Най-ниска цена</option><option value="high">Най-висока цена</option><option value="name">Име А–Я</option></select></label>
       </div>
     </div>
-    {items.length?<div className="catalog-products">{items.slice((current-1)*pageSize,current*pageSize).map(p=><ProductCard key={p.id} product={p}/>)}</div>:<div className="catalog-empty"><h2>Няма намерени продукти</h2><p>Промени търсенето или избери друга категория.</p><button className="store-btn-secondary" onClick={()=>{setBudget("");setSort("recommended");setPage(1);clear()}}>Изчисти филтрите</button></div>}
+    {items.length?<div className="catalog-products">{items.slice((current-1)*pageSize,current*pageSize).map(p=><ProductCard key={p.id} product={p}/>)}</div>:<div className="catalog-empty"><h2>Няма намерени продукти</h2><p>Промени търсенето или премахни някой от филтрите.</p><button className="store-btn-secondary" onClick={clear}>Изчисти филтрите</button></div>}
     {pages>1&&<nav className="catalog-pagination" aria-label="Страници на каталога">
       <button disabled={current===1} onClick={()=>move(current-1)} aria-label="Предишна страница">←</button>
       <span>Страница {current} от {pages}</span>
@@ -90,69 +98,129 @@ function ProductResults({products,clear,sort,setSort,budget,setBudget}:ResultPro
   </section>
 }
 
+function PriceRange({min,max,onApply}:{min:string;max:string;onApply:(min:string,max:string)=>void}) {
+  const [error,setError]=useState("");
+  function apply(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const low=parseCatalogPriceParam(String(data.get("min")??""));
+    const high=parseCatalogPriceParam(String(data.get("max")??""));
+    if(low&&high&&Number(low)>Number(high)){setError("Минималната цена трябва да е по-ниска или равна на максималната.");return;}
+    setError("");
+    onApply(low,high);
+  }
+  return <form className="catalog-filter-group catalog-price-filter" onSubmit={apply}>
+    <h2>Цена (€)</h2>
+    <div className="catalog-price-inputs">
+      <label>От<input type="number" name="min" min="0" max="999999999" step="0.01" inputMode="decimal" placeholder="0" defaultValue={min}/></label>
+      <label>До<input type="number" name="max" min="0" max="999999999" step="0.01" inputMode="decimal" placeholder="Без лимит" defaultValue={max}/></label>
+    </div>
+    {error&&<p role="alert" className="catalog-filter-error">{error}</p>}
+    <button className="store-btn-secondary" type="submit">Приложи цена</button>
+  </form>;
+}
+
 function CatalogContent({catalogCategories,products,initialQuery}:{catalogCategories:ProductsPageCatalogCategory[];products:ProductsPageProduct[];initialQuery:string}) {
-  const router=useRouter();
   const params=useSearchParams();
   const [search,setSearch]=useState(initialQuery);
   const [mobileFilters,setMobileFilters]=useState(false);
-  const [sort,setSort]=useState("recommended");
-  const [budget,setBudget]=useState("");
   const category=catalogCategories.find(c=>c.name===params.get("category"));
   const selected=category?.name??"";
   const sub=category?.subcategories.find(s=>s===params.get("subcategory"))??"";
   const allBrands=useMemo(()=>Array.from(new Set(products.map(p=>p.brand).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"bg")),[products]);
   const brand=allBrands.find(b=>b===params.get("brand"))??"";
-  const filtered=(()=>{
-    const tokens=search.toLocaleLowerCase("bg").trim().split(/\s+/).filter(Boolean);
-    return products.filter(p=>{
-      if(selected&&p.category!==selected||sub&&p.subcategory!==sub||brand&&p.brand!==brand)return false;
-      const haystack=[p.name,p.brand,p.category,p.subcategory,p.description,...(p.specs??[]).map(s=>s.label+" "+s.value)].join(" ").toLocaleLowerCase("bg");
-      return tokens.every(t=>haystack.includes(t));
+  const rawMin=parseCatalogPriceParam(params.get("min"));
+  const rawMax=parseCatalogPriceParam(params.get("max"));
+  const validRange=!rawMin||!rawMax||Number(rawMin)<=Number(rawMax);
+  const min=validRange?rawMin:"";
+  const max=validRange?rawMax:"";
+  const sort=["low","high","name"].includes(params.get("sort")??"")?params.get("sort")!:"recommended";
+  const state:FilterState={category:selected,subcategory:sub,brand,q:search,min,max,sort};
+  const href=(patch:Partial<FilterState>={})=>catalogHref({...state,...patch});
+  const update=(patch:Partial<FilterState>)=>window.history.pushState(null,"",href(patch));
+  const clear=()=>{setSearch("");setMobileFilters(false);window.history.pushState(null,"","/products")};
+  const indexed=useMemo(()=>products.map(product=>({product,index:indexCatalogProduct(product),price:priceInEuro(product.price)})),[products]);
+  const matcher=createCatalogMatcher(search);
+  const searched=indexed.flatMap(row=>{
+    if((min||max)&&(row.price===null||(min&&row.price<Number(min))||(max&&row.price>Number(max))))return [];
+    const score=matcher(row.index);
+    return score===null?[]:[{...row,score}];
+  });
+  const facets=(()=>{
+    const categoryCounts=new Map<string,number>(),subCounts=new Map<string,number>(),brandCounts=new Map<string,number>();
+    let total=0;
+    const matches=searched.filter(({product:p})=>{
+      const categoryMatch=!selected||p.category===selected;
+      const subMatch=!sub||p.subcategory===sub;
+      const brandMatch=!brand||p.brand===brand;
+      if(brandMatch){
+        total++;
+        categoryCounts.set(p.category,(categoryCounts.get(p.category)??0)+1);
+        if(categoryMatch)subCounts.set(p.subcategory,(subCounts.get(p.subcategory)??0)+1);
+      }
+      if(categoryMatch&&subMatch&&p.brand)brandCounts.set(p.brand,(brandCounts.get(p.brand)??0)+1);
+      return categoryMatch&&subMatch&&brandMatch;
     });
+    matches.sort((a,b)=>{
+      if(sort==="low"||sort==="high")return compareCatalogPrices(a.product.price,b.product.price,sort==="high");
+      if(sort==="name")return a.product.name.localeCompare(b.product.name,"bg");
+      return b.score-a.score||Number(!!b.product.featured)-Number(!!a.product.featured);
+    });
+    return {categoryCounts,subCounts,brandCounts,total,products:matches.map(row=>row.product)};
   })();
-  const select=(c:string,s:string,b:string)=>router.replace(catalogHref(c,s,b,search),{scroll:false});
-  const clear=()=>{setSearch("");setMobileFilters(false);setSort("recommended");setBudget("");router.replace("/products",{scroll:false})};
+  const availableBrands=allBrands.filter(b=>facets.brandCounts.has(b)||b===brand);
+  const hasFilters=!!(selected||sub||brand||search.trim()||min||max||sort!=="recommended");
   const filters=<>
     <div className="catalog-filter-group">
       <h2>Категории</h2>
-      <Link className={!selected?"selected":""} href={catalogHref("","",brand,search)}>Всички продукти</Link>
+      <FilterLink className={!selected?"selected":""} href={href({category:"",subcategory:""})}>Всички продукти <span className="catalog-facet-count">{facets.total}</span></FilterLink>
       {catalogCategories.map(c=><div key={c.name}>
-        <Link className={selected===c.name?"selected":""} href={catalogHref(c.name,"",brand,search)}>{c.name}<span aria-hidden>{selected===c.name?"−":"+"}</span></Link>
-        {selected===c.name&&<div className="catalog-subcategories">{c.subcategories.map(s=><Link className={sub===s?"selected":""} key={s} href={catalogHref(c.name,s,brand,search)}>{s}</Link>)}</div>}
+        <FilterLink className={selected===c.name?"selected":""} href={href({category:c.name,subcategory:""})}>{c.name}<span className="catalog-facet-count">{facets.categoryCounts.get(c.name)??0}</span></FilterLink>
+        {selected===c.name&&<div className="catalog-subcategories">{c.subcategories.map(s=><FilterLink className={sub===s?"selected":""} key={s} href={href({category:c.name,subcategory:s})}>{s}<span className="catalog-facet-count">{facets.subCounts.get(s)??0}</span></FilterLink>)}</div>}
       </div>)}
     </div>
     <div className="catalog-filter-group">
       <label htmlFor="catalog-brand">Марка</label>
-      <select id="catalog-brand" value={brand} onChange={e=>select(selected,sub,e.target.value)}><option value="">Всички марки</option>{allBrands.map(b=><option key={b}>{b}</option>)}</select>
+      <select id="catalog-brand" value={brand} onChange={e=>update({brand:e.target.value})}><option value="">Всички марки</option>{availableBrands.map(b=><option key={b} value={b}>{b} ({facets.brandCounts.get(b)??0})</option>)}</select>
     </div>
+    <PriceRange key={min+"|"+max} min={min} max={max} onApply={(min,max)=>update({min,max})}/>
   </>;
+  const chips:{label:string;patch:Partial<FilterState>}[]=[];
+  if(selected)chips.push({label:selected,patch:{category:"",subcategory:""}});
+  if(sub)chips.push({label:sub,patch:{subcategory:""}});
+  if(brand)chips.push({label:brand,patch:{brand:""}});
+  if(search.trim())chips.push({label:`„${search.trim()}“`,patch:{q:""}});
+  if(min||max)chips.push({label:min&&max?`${min}–${max} €`:min?`От ${min} €`:`До ${max} €`,patch:{min:"",max:""}});
   return <main className="storefront catalog-view">
     <SiteHeader activePage="products" categories={catalogCategories}/>
     <div className="store-shell">
       <nav className="catalog-breadcrumb" aria-label="Навигация по каталога">
-        <Link href="/">Начало</Link><span>/</span><Link href="/products">Продукти</Link>
-        {selected&&<><span>/</span><Link href={catalogHref(selected,"",brand,search)}>{selected}</Link></>}
+        <Link href="/">Начало</Link><span>/</span><FilterLink href="/products" onSelect={()=>setSearch("")}>Продукти</FilterLink>
+        {selected&&<><span>/</span><FilterLink href={href({subcategory:""})}>{selected}</FilterLink></>}
         {sub&&<><span>/</span><span>{sub}</span></>}
       </nav>
       <section className="catalog-intro">
         <h1>{sub||selected||"Музикални инструменти"}</h1>
         <p>{sub||selected?"Разгледай продуктите и намери подходящия за теб модел.":"Инструменти, озвучаване, студийно оборудване и аксесоари."}</p>
       </section>
-      {!selected&&!search&&<nav className="catalog-category-tiles" aria-label="Основни категории">{catalogCategories.map(c=><Link href={catalogHref(c.name,"",brand,search)} key={c.name}>{categoryImages[c.name]&&<Image src={"/categories/"+categoryImages[c.name]+".webp"} alt="" width={180} height={105}/>}<span>{c.name}</span></Link>)}</nav>}
+      {!selected&&!search&&<nav className="catalog-category-tiles" aria-label="Основни категории">{catalogCategories.map(c=><FilterLink href={href({category:c.name,subcategory:""})} key={c.name}>{categoryImages[c.name]&&<Image src={"/categories/"+categoryImages[c.name]+".webp"} alt="" width={180} height={105}/>}<span>{c.name}</span></FilterLink>)}</nav>}
       {!!category?.subcategories.length&&<nav className="catalog-category-pills" aria-label="Подкатегории">
-        <Link className={!sub?"selected":""} href={catalogHref(selected,"",brand,search)}>Всички</Link>
-        {category.subcategories.map(s=><Link key={s} className={sub===s?"selected":""} href={catalogHref(selected,s,brand,search)}>{s}</Link>)}
+        <FilterLink className={!sub?"selected":""} href={href({subcategory:""})}>Всички</FilterLink>
+        {category.subcategories.map(s=><FilterLink key={s} className={sub===s?"selected":""} href={href({subcategory:s})}>{s}</FilterLink>)}
       </nav>}
       <div className="catalog-search-row">
-        <label htmlFor="catalog-search" className="sr-only">Търсене в каталога</label>
-        <input id="catalog-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Търси продукт, модел или марка"/>
+        <form className="catalog-search-form" role="search" onSubmit={event=>{event.preventDefault();update({q:search})}}>
+          <label htmlFor="catalog-search" className="sr-only">Търсене в каталога</label>
+          <input id="catalog-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} maxLength={120} placeholder="Търси продукт, модел или марка"/>
+          <button type="submit" className="store-btn-primary">Търси</button>
+        </form>
         <button className="store-btn-secondary catalog-mobile-toggle" aria-expanded={mobileFilters} aria-controls="catalog-mobile-filters" onClick={()=>setMobileFilters(x=>!x)}>Филтри {mobileFilters?"−":"+"}</button>
-        {(selected||sub||brand||search)&&<button className="catalog-clear" onClick={clear}>Изчисти</button>}
+        {hasFilters&&<button className="catalog-clear" onClick={clear}>Изчисти всичко</button>}
       </div>
-      {(brand||search)&&<div className="catalog-active">{brand&&<span>{brand}</span>}{search.trim()&&<span>„{search.trim()}“</span>}</div>}
+      {!!chips.length&&<div className="catalog-active" aria-label="Активни филтри">{chips.map(({label,patch})=><button type="button" key={JSON.stringify(patch)} onClick={()=>{if(patch.q==="")setSearch("");update(patch)}} aria-label={`Премахни филтър ${label}`}>{label}<span aria-hidden="true">×</span></button>)}</div>}
       <div className="catalog-layout">
-        <aside className={"catalog-sidebar"+(mobileFilters?" is-open":"")} id="catalog-mobile-filters" aria-label="Филтри">{filters}</aside>
-        <ProductResults key={JSON.stringify([selected,sub,brand,search])} products={filtered} clear={clear} sort={sort} setSort={setSort} budget={budget} setBudget={setBudget}/>
+        <aside className={"catalog-sidebar"+(mobileFilters?" is-open":"")} id="catalog-mobile-filters" aria-label="Филтри">{filters}{mobileFilters&&<button type="button" className="store-btn-primary catalog-show-results" onClick={()=>{setMobileFilters(false);document.getElementById("catalog-results")?.scrollIntoView({block:"start"})}}>Покажи {facets.products.length} резултата</button>}</aside>
+        <ProductResults key={JSON.stringify([selected,sub,brand,search,min,max,sort])} products={facets.products} clear={clear} sort={sort} setSort={sort=>update({sort})}/>
       </div>
     </div>
   </main>

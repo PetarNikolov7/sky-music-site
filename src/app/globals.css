@@ -406,3 +406,23 @@ a {
 .product-related{border-top:1px solid #e3e9f2;margin-top:38px;padding-top:28px}
 .product-related .store-price{font-size:clamp(13px,1.5vw,17px)}
 @media(max-width:760px){.product-layout{grid-template-columns:minmax(0,1fr);gap:22px}.product-gallery-main{max-height:420px}.product-details{margin-top:28px;gap:24px}.product-lightbox-image{height:min(62dvh,600px)}.product-related .store-heading{align-items:flex-start}}
+
+/* Catalog refinement: live search, scoped facets and an explicit price range. */
+.catalog-search-form{display:flex;flex:1;min-width:0;gap:8px}
+.catalog-search-form input{width:100%;min-width:0}
+.catalog-search-form button{flex-shrink:0}
+.catalog-result-range{color:#718096;font-size:12px}
+.catalog-facet-count{font-size:11px;font-weight:550;color:#66758b;flex-shrink:0;background:#f0f3f8;border-radius:5px;padding:2px 6px}
+.catalog-filter-group a.selected .catalog-facet-count{color:#174de9;background:#fff}
+.catalog-price-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.catalog-price-inputs label{display:grid;gap:4px;font-size:12px;color:#596980;min-width:0}
+.catalog-price-inputs input{width:100%;min-width:0;background:#f8fafc;border:1px solid #dfe5ef;border-radius:7px;padding:9px 6px;appearance:textfield;font-size:13px;font-variant-numeric:tabular-nums}
+.catalog-price-inputs input::-webkit-inner-spin-button,.catalog-price-inputs input::-webkit-outer-spin-button{appearance:none;margin:0}
+.catalog-price-filter .store-btn-secondary{width:100%;min-height:38px;font-size:13px}
+.catalog-filter-error{color:#9c3333;font-size:12px;line-height:1.45;margin-bottom:6px}
+.catalog-active button{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #bfd0f4;color:#174de9;background:#edf3ff;border-radius:7px;font-size:12px;font-weight:650;cursor:pointer;text-align:left;overflow-wrap:anywhere;max-width:100%}
+.catalog-active button span{font-size:17px;line-height:1}
+.catalog-active button:hover{background:#dce8ff}
+.catalog-show-results{display:none}
+@media(max-width:900px){.catalog-show-results{display:flex;margin-top:18px;width:100%}.catalog-price-inputs input{font-size:16px;padding:10px}.catalog-search-row{flex-wrap:wrap}.catalog-search-form{flex:1 1 200px}}
+@media(max-width:640px){.catalog-search-form{flex-basis:100%}.catalog-search-form button{min-height:42px;padding:8px 14px}.catalog-clear{margin-left:auto}.catalog-sort{width:auto}.catalog-toolbar{align-items:flex-end}.catalog-sort label{min-width:130px}}
