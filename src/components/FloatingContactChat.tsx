@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { trackContact } from "@/lib/analytics";
 
 const whatsappNumber = "359884211761";
 const messengerUrl = "https://m.me/skymusicbg";
@@ -126,17 +127,17 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
           </div>
 
           <div className="contact-chat-options">
-            <a href="tel:+359884211761" className="contact-chat-option">
+            <a href="tel:+359884211761" onClick={() => trackContact("phone")} className="contact-chat-option">
               <span className="contact-chat-option-icon phone"><ContactIcon kind="phone" /></span>
               <span><strong>Обадете се</strong><small>0884 211 761</small></span>
               <ContactIcon kind="chevron" />
             </a>
-            <a href={whatsappLink} target="_blank" rel="noreferrer" onClick={closePanel} className="contact-chat-option">
+            <a href={whatsappLink} target="_blank" rel="noreferrer" onClick={() => { trackContact("whatsapp"); closePanel(); }} className="contact-chat-option">
               <span className="contact-chat-option-icon whatsapp"><ContactIcon kind="whatsapp" /></span>
               <span><strong>WhatsApp</strong><small>Изпратете съобщение</small></span>
               <ContactIcon kind="chevron" />
             </a>
-            <a href={messengerUrl} target="_blank" rel="noreferrer" onClick={closePanel} className="contact-chat-option">
+            <a href={messengerUrl} target="_blank" rel="noreferrer" onClick={() => { trackContact("messenger"); closePanel(); }} className="contact-chat-option">
               <span className="contact-chat-option-icon messenger"><ContactIcon kind="messenger" /></span>
               <span><strong>Messenger</strong><small>Изпратете съобщение</small></span>
               <ContactIcon kind="chevron" />

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import FloatingContactChat from "@/components/FloatingContactChat";
+import CookieConsent from "@/components/CookieConsent";
 import SiteFooter from "@/components/SiteFooter";
 
 export default function SiteGlobalElements() {
@@ -11,12 +12,13 @@ export default function SiteGlobalElements() {
     pathname === "/admin" || pathname.startsWith("/admin/");
 
   if (isAdminRoute) {
-    return null;
+    return <CookieConsent pathname={pathname} />;
   }
 
   return (
     <>
       <SiteFooter />
+      <CookieConsent pathname={pathname} />
       <FloatingContactChat key={pathname} showLauncher={!pathname.startsWith("/products/")} />
     </>
   );

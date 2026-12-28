@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { openCookieSettings } from "@/lib/analytics";
 
 const phoneDisplay = "+359 884 211 761";
 const phoneLink = "tel:+359884211761";
@@ -92,6 +93,7 @@ export default function SiteFooter() {
                   {link.label}
                 </Link>
               ))}
+              <button type="button" onClick={openCookieSettings} className={linkClassName + " text-left underline-offset-2 hover:underline"}>Настройки за бисквитки</button>
             </div>
 
             <p className="mt-7 text-xs leading-6 text-slate-500">

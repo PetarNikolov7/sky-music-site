@@ -10,6 +10,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
+import { trackLead } from "@/lib/analytics";
 
 const phone = "+359884211761";
 const email = "skymusicstorebg@gmail.com";
@@ -446,6 +447,7 @@ function RequestPageContent() {
         Number.isFinite(receivedOrderNumber) ? receivedOrderNumber : null,
       );
       setSubmitStatus("success");
+      trackLead();
     } catch (error) {
       setSubmitStatus("error");
 
