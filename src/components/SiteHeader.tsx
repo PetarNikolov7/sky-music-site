@@ -1,5 +1,7 @@
 "use client";
 
+import CatalogQuickSearch from "@/components/CatalogQuickSearch";
+import type { SearchProduct } from "@/lib/catalog/searchSuggestions";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,6 +9,7 @@ import { catalogCategories } from "@/data/products";
 
 type SiteHeaderProps = {
   categories?: typeof catalogCategories;
+  searchProducts?: SearchProduct[];
   activePage?: "home" | "products" | "request" | "information";
 };
 
@@ -20,7 +23,7 @@ function makeSubcategoryLink(category: string, subcategory: string) {
   )}&subcategory=${encodeURIComponent(subcategory)}`;
 }
 
-export default function SiteHeader({ activePage = "home", categories = catalogCategories }: SiteHeaderProps) {
+export default function SiteHeader({ activePage = "home", categories = catalogCategories, searchProducts }: SiteHeaderProps) {
   const [productsMenuOpen, setProductsMenuOpen] = useState(false);
   const [hoveredCategoryName, setHoveredCategoryName] = useState<string | null>(
     null,
@@ -402,11 +405,11 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
 
           <nav className="min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-8">
             <div className="mx-auto grid max-w-7xl gap-2">
-              <form className="mobile-menu-search" action="/products" role="search">
+              {searchProducts ? <CatalogQuickSearch products={searchProducts} className="mobile-menu-search" inputId="mobile-menu-query" labelClassName="sr-only" buttonClassName="store-btn-primary" placeholder="Търси продукт или марка" onNavigate={closeMobileMenu}/> : <form className="mobile-menu-search" action="/products" role="search">
                 <label htmlFor="mobile-menu-query" className="sr-only">Търсене в каталога</label>
                 <input id="mobile-menu-query" name="q" type="search" placeholder="Търси продукт или марка" required maxLength={120}/>
                 <button type="submit" className="store-btn-primary">Търси</button>
-              </form>
+              </form>}
               <Link
                 href="/"
                 onClick={closeMobileMenu}

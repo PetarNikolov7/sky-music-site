@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import ChatInquiryButton from "@/components/ChatInquiryButton";
+import CatalogQuickSearch from "@/components/CatalogQuickSearch";
 import SiteHeader from "@/components/SiteHeader";
 import { compareCatalogPrices, priceInEuro } from "@/lib/catalog/displayPrice";
 import { createCatalogMatcher, indexCatalogProduct, parseCatalogPriceParam } from "@/lib/catalog/catalogSearch";
@@ -162,6 +163,10 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
   const update=(patch:Partial<FilterState>)=>window.history.pushState(null,"",href(patch));
   const clear=()=>{setSearch("");closeFilters();window.history.pushState(null,"","/products")};
   const indexed=useMemo(()=>products.map(product=>({product,index:indexCatalogProduct(product),price:priceInEuro(product.price)})),[products]);
+  const suggestionProducts=indexed.filter(({product:p,price})=>
+    (!selected||p.category===selected)&&(!sub||p.subcategory===sub)&&(!brand||p.brand===brand)&&
+    (!(min||max)||(price!==null&&(!min||price>=Number(min))&&(!max||price<=Number(max))))
+  ).map(row=>row.product);
   const matcher=createCatalogMatcher(search);
   const searched=indexed.flatMap(row=>{
     if((min||max)&&(row.price===null||(min&&row.price<Number(min))||(max&&row.price>Number(max))))return [];
@@ -214,7 +219,7 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
   if(search.trim())chips.push({label:`„${search.trim()}“`,patch:{q:""}});
   if(min||max)chips.push({label:min&&max?`${min}–${max} €`:min?`От ${min} €`:`До ${max} €`,patch:{min:"",max:""}});
   return <main className="storefront catalog-view">
-    <SiteHeader activePage="products" categories={catalogCategories}/>
+    <SiteHeader activePage="products" categories={catalogCategories} searchProducts={products}/>
     <div className="store-shell">
       <nav className="catalog-breadcrumb" aria-label="Навигация по каталога">
         <Link href="/">Начало</Link><span>/</span><FilterLink href="/products" onSelect={()=>setSearch("")}>Продукти</FilterLink>
@@ -230,11 +235,7 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
       </section>}
       {!selected&&!search&&<nav className="catalog-category-tiles" aria-label="Основни категории">{catalogCategories.map(c=><FilterLink href={href({category:c.name,subcategory:""})} key={c.name}>{categoryImages[c.name]&&<Image src={"/categories/"+categoryImages[c.name]+".webp"} alt="" width={180} height={105}/>}<span>{c.name}</span></FilterLink>)}</nav>}
       <div className="catalog-search-row">
-        <form className="catalog-search-form" role="search" onSubmit={event=>{event.preventDefault();update({q:search})}}>
-          <label htmlFor="catalog-search" className="sr-only">Търсене в каталога</label>
-          <input id="catalog-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} maxLength={120} placeholder="Търси продукт, модел или марка"/>
-          <button type="submit" className="store-btn-primary">Търси</button>
-        </form>
+        <CatalogQuickSearch products={suggestionProducts} className="catalog-search-form" inputId="catalog-search" labelClassName="sr-only" buttonClassName="store-btn-primary" placeholder="Търси продукт, модел или марка" value={search} onChange={setSearch} onSubmit={q=>update({q})} showDestinations={!selected&&!brand&&!min&&!max} required={false}/>
         <button ref={filterTrigger} type="button" className="store-btn-secondary catalog-mobile-toggle" aria-expanded={mobileFilters} aria-haspopup="dialog" aria-controls="catalog-mobile-filters" onClick={openFilters}>Категории и филтри <span aria-hidden="true">☷</span></button>
         {hasFilters&&<button className="catalog-clear" onClick={clear}>Изчисти всичко</button>}
       </div>

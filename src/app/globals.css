@@ -575,3 +575,36 @@ a {
   .request-back{display:none}
   .request-layout{gap:12px;padding-top:12px}
 }
+
+/* Instant search uses the current catalogue, without network requests on keystrokes. */
+.quick-search{position:relative;min-width:0}
+.quick-search-field{position:relative;flex:1;min-width:0}
+.quick-search-field>input{width:100%;display:block;min-width:0}
+.quick-search-popup{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:45;border:1px solid #dfe5ef;border-radius:12px;background:#fff;box-shadow:0 12px 36px #10203a29;overflow:hidden;color:#10203a}
+.quick-search:has(.quick-search-popup){z-index:45}
+.quick-search-options{max-height:min(480px,65dvh);overflow-y:auto;overscroll-behavior:contain}
+.quick-search-heading{font-size:12px;font-weight:700;color:#5d6b80;padding:10px 14px 5px}
+.quick-search-option{width:100%;display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid #edf0f5;text-align:left;background:#fff;color:#10203a;min-height:44px;font:inherit;cursor:pointer}
+.quick-search-option:hover,.quick-search-option.is-active{background:#edf3ff}
+.quick-search-thumb{display:grid;place-items:center;position:relative;flex:0 0 64px;height:60px;border:1px solid #e8ebf1;border-radius:7px;background:#fff;overflow:hidden;color:#65738a}
+.quick-search-thumb img{object-fit:contain;padding:5px}
+.quick-search-info{display:grid;gap:3px;flex:1;min-width:0}
+.quick-search-info strong{font-size:14px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+.quick-search-info small{color:#65738a;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.quick-search-price{font-size:13px;font-weight:700;max-width:35%;text-align:right;overflow-wrap:anywhere}
+.quick-search-option>span:last-child:not(.quick-search-info):not(.quick-search-price){color:#174de9}
+.quick-search .quick-search-all{display:flex;align-items:center;justify-content:space-between;background:#edf3ff;color:#174de9;border:0;border-radius:0;font-size:14px;font-weight:700;padding:13px 14px;position:sticky;bottom:0;min-height:48px}
+.quick-search .quick-search-all:hover,.quick-search .quick-search-all.is-active{background:#dce8ff}
+.quick-search-empty{padding:10px 14px;color:#65738a;font-size:13px;line-height:1.45}
+.mobile-menu-search .quick-search-popup{z-index:5}
+@media(max-width:640px){
+  .quick-search-field{position:static}
+  .quick-search-popup{left:0;right:0;top:100%;max-width:100%}
+  .quick-search-options{max-height:min(420px,55dvh)}
+  .quick-search-option{gap:8px;padding:9px 10px}
+  .quick-search-thumb{flex-basis:52px;height:52px}
+  .quick-search-info strong{font-size:13px}
+  .quick-search-info small{font-size:11px}
+  .quick-search-price{font-size:12px;max-width:31%}
+  .quick-search .quick-search-all{padding:12px}
+}

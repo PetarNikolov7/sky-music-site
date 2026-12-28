@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CatalogQuickSearch from "@/components/CatalogQuickSearch";
+import type { SearchProduct } from "@/lib/catalog/searchSuggestions";
 import SiteHeader from "@/components/SiteHeader";
 import BrandGrid from "@/components/BrandGrid";
 import BrandMarquee from "@/components/BrandMarquee";
@@ -22,7 +24,7 @@ const slides = [
 ];
 const categoryLink = (name:string, sub?:string) => "/products?" + new URLSearchParams({category:name,...(sub?{subcategory:sub}:{})}).toString();
 
-export default function Storefront({products,campaigns,categories,brands}:{products:CatalogProduct[],campaigns:CatalogProduct[],categories:CatalogCategory[],brands:string[]}) {
+export default function Storefront({products,campaigns,categories,brands,searchProducts}:{products:CatalogProduct[],campaigns:CatalogProduct[],categories:CatalogCategory[],brands:string[],searchProducts:SearchProduct[]}) {
   const [active,setActive] = useState(0);
   const [paused,setPaused] = useState(false);
   const [hovering,setHovering] = useState(false);
@@ -34,13 +36,9 @@ export default function Storefront({products,campaigns,categories,brands}:{produ
 
   const featured=products;
   return <main className="storefront">
-    <SiteHeader categories={categories.length?categories:undefined}/>
+    <SiteHeader categories={categories.length?categories:undefined} searchProducts={searchProducts}/>
     <div className="store-shell store-shell-top">
-      <form className="store-search" action="/products" role="search">
-        <label htmlFor="store-query">Търси в каталога</label>
-        <input id="store-query" name="q" type="search" placeholder="Инструмент, модел или марка" required maxLength={120}/>
-        <button type="submit">Търси</button>
-      </form>
+      <CatalogQuickSearch products={searchProducts} className="store-search" inputId="store-query"/>
       <nav className="store-departments" aria-label="Категории">
         {departments.map(([name])=><div key={name} className="store-department">
           <Link href={categoryLink(name)}>{name}</Link>
