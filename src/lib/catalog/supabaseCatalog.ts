@@ -363,7 +363,7 @@ export async function getPublishedProductBySlug(slug: string) {
 
   const { data, error } = await supabase
     .from("products")
-    .select(productSelect)
+    .select(`category_id, subcategory_id, ${productSelect}`)
     .eq("slug", slug)
     .eq("is_published", true)
     .maybeSingle();
@@ -376,5 +376,30 @@ export async function getPublishedProductBySlug(slug: string) {
     return null;
   }
 
-  return normalizeProduct(data as unknown as RawProduct);
+  const raw = data as unknown as RawProduct & { category_id: string; subcategory_id: string };
+  return { ...normalizeProduct(raw), categoryId: raw.category_id, subcategoryId: raw.subcategory_id };
+}
+
+// Fetch just four published cards in the same subcategory, not the whole catalogue.
+export async function getRelatedPublishedProducts(product: { slug: string; categoryId: string; subcategoryId: string }): Promise<CatalogProduct[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("products")
+    .select(homeProductSelect)
+    .eq("is_published", true)
+    .eq("category_id", product.categoryId)
+    .eq("subcategory_id", product.subcategoryId)
+    .neq("slug", product.slug)
+    .order("is_featured", { ascending: false })
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: true })
+    .order("is_primary", { referencedTable: "product_images", ascending: false })
+    .order("sort_order", { referencedTable: "product_images", ascending: true })
+    .limit(1, { referencedTable: "product_images" })
+    .limit(4);
+
+  if (error) {
+    console.error("Related products query failed:", error.message);
+    return [];
+  }
+  return ((data ?? []) as unknown as RawProduct[]).map(normalizeProduct);
 }

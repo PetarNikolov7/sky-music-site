@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ChatInquiryButton from "@/components/ChatInquiryButton";
 import SiteHeader from "@/components/SiteHeader";
-import { getPublishedProductBySlug } from "@/lib/catalog/supabaseCatalog";
+import { getPublishedProductBySlug, getRelatedPublishedProducts } from "@/lib/catalog/supabaseCatalog";
 
 
 type ProductPageProps = {
@@ -68,6 +69,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const related = await getRelatedPublishedProducts(product).catch(() => []);
+  const priceParts = product.price.split(" / ");
   const badges = (product.badges ?? []).filter(b => b !== product.status && b !== "По заявка");
   const specs = product.specs ?? [];
   const images = product.images.length ? product.images : product.image ? [product.image] : [];
@@ -82,11 +85,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       </nav>
       <div className="product-layout">
         <section className="product-gallery" aria-label="Снимки на продукта">
-          {images.length?<ProductImageGallery productName={product.name} images={images} fallbackImage={product.image}/>:<div className="product-no-photo">SKY MUSIC BG</div>}
+          {images.length?<ProductImageGallery key={product.slug} productName={product.name} images={images} fallbackImage={product.image}/>:<div className="product-no-photo">SKY MUSIC BG</div>}
           <Link className="product-back" href={makeSubcategoryLink(product.category,product.subcategory)}>← Назад към {product.subcategory}</Link>
         </section>
         <section className="product-overview">
-          <Link href={"/products?brand="+encodeURIComponent(product.brand)} className="product-brand">{product.brand}</Link>
+          {!!product.brand&&<Link href={"/products?brand="+encodeURIComponent(product.brand)} className="product-brand">{product.brand}</Link>}
           <h1>{product.name}</h1>
           <p className="product-kind">{product.subcategory}</p>
           <div className="product-badges">
@@ -94,7 +97,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {product.status==="Наличен"&&<span className="catalog-stock">Наличен</span>}
             {badges.map(b=><span key={b}>{b}</span>)}
           </div>
-          <div className="product-price">{product.price}</div>
+          <div className="product-price"><span>{priceParts[0]}</span>{priceParts.length>1&&<small> / {priceParts.slice(1).join(" / ")}</small>}</div>
           <div className="product-action-group">
             <ChatInquiryButton productName={product.name} className="store-btn-secondary">Запитване</ChatInquiryButton>
             <Link href={makeRequestLink(product.name,product.slug)} className="store-btn-primary">Поръчка / доставка →</Link>
@@ -109,12 +112,23 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {!!specs.length&&<a href="#specifications">Характеристики</a>}
             <Link href="/delivery-payment">Доставка и плащане</Link>
           </nav>
-          {!!product.description&&<section id="description" className="product-description"><h2>Описание</h2><p>{product.description}</p></section>}
         </section>
       </div>
-      {!!specs.length&&<section id="specifications" className="product-specifications">
-        <h2>Основни характеристики</h2>
-        <dl>{specs.map((spec,i)=><div key={i}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl>
+      {(!!product.description||!!specs.length)&&<div className="product-details">
+        {!!product.description&&<section id="description" className="product-description"><h2>Описание</h2><p>{product.description}</p></section>}
+        {!!specs.length&&<section id="specifications" className="product-specifications">
+          <h2>Основни характеристики</h2>
+          <dl>{specs.map((spec,i)=><div key={i}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl>
+        </section>}
+      </div>}
+      {!!related.length&&<section className="product-related">
+        <div className="store-heading"><h2>Подобни продукти</h2><Link href={makeSubcategoryLink(product.category,product.subcategory)}>Всички в {product.subcategory} →</Link></div>
+        <div className="store-grid">
+          {related.map(item=><Link className="store-product" key={item.slug} href={"/products/"+encodeURIComponent(item.slug)} prefetch={false}>
+            <div className="store-product-image">{item.image?<Image src={item.image} alt={item.name} fill sizes="(max-width: 640px) 45vw, (max-width: 980px) 30vw, 23vw"/>:<span>SKY MUSIC BG</span>}</div>
+            {!!item.brand&&<p>{item.brand}</p>}<h3>{item.name}</h3><div className="store-price">{item.price}</div>
+          </Link>)}
+        </div>
       </section>}
     </div>
   </main>
