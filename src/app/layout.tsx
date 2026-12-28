@@ -1,19 +1,7 @@
 import type { Metadata } from "next";
-import { Exo_2, Manrope } from "next/font/google";
 import SiteGlobalElements from "@/components/SiteGlobalElements";
 import "./globals.css";
-
-const headingFont = Exo_2({
-  variable: "--font-heading",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
-
-const bodyFont = Manrope({
-  variable: "--font-body",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700", "800"],
-});
+import "./local-fonts.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sky-music-site-sigma.vercel.app"),
@@ -91,7 +79,7 @@ export default function RootLayout({
       </head>
 
       <body
-        className={`${headingFont.variable} ${bodyFont.variable} antialiased`}
+        className="antialiased"
       >
         {children}
         <SiteGlobalElements />
