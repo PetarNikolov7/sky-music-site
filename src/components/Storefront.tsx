@@ -34,7 +34,7 @@ export default function Storefront({products,categories,brands}:{products:Catalo
   const featured=products;
   return <main className="storefront">
     <SiteHeader categories={categories.length?categories:undefined}/>
-    <div className="store-shell">
+    <div className="store-shell store-shell-top">
       <form className="store-search" action="/products" role="search">
         <label htmlFor="store-query">Търси в каталога</label>
         <input id="store-query" name="q" type="search" placeholder="Инструмент, модел или марка" required maxLength={120}/>
@@ -49,21 +49,23 @@ export default function Storefront({products,categories,brands}:{products:Catalo
           </div>}
         </div>)}
       </nav>
-      <section className="store-hero" aria-label="Разгледай категориите" onMouseEnter={()=>setHovering(true)} onMouseLeave={()=>setHovering(false)} onFocus={()=>setHovering(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHovering(false)}}>
-        {slides.map((slide,i)=><div key={slide.image} className={"store-slide"+(slide.dark?" dark":"")+(i===active?" current":"")} aria-hidden={i!==active} inert={i!==active}>
-          <Image src={"/redesign/"+slide.image+".jpg"} fill sizes="(max-width: 760px) 100vw, 1400px" alt="" priority={i===0} className="store-hero-image"/>
-          <div className="store-slide-copy">
-            <p>{slide.subtitle}</p>
-            {i===0?<h1>{slide.title}</h1>:<h2>{slide.title}</h2>}
-            <Link href={categoryLink(slide.category)}>{slide.link} <span aria-hidden>→</span></Link>
-          </div>
-        </div>)}
-        <div className="store-slide-controls">
-          {slides.map((s,i)=><button type="button" key={s.image} aria-label={s.title} aria-pressed={i===active} onClick={()=>setActive(i)}><span/></button>)}
-          <button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?"Пусни слайдовете":"Спри слайдовете"}>{paused?"▶":"Ⅱ"}</button>
+    </div>
+    <section className="store-hero" aria-label="Разгледай категориите" onMouseEnter={()=>setHovering(true)} onMouseLeave={()=>setHovering(false)} onFocus={()=>setHovering(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHovering(false)}}>
+      {slides.map((slide,i)=><div key={slide.image} className={"store-slide"+(slide.dark?" dark":"")+(i===active?" current":"")} aria-hidden={i!==active} inert={i!==active}>
+        <Image src={"/redesign/"+slide.image+".jpg"} fill sizes="100vw" alt="" priority={i===0} className="store-hero-image"/>
+        <div className="store-slide-copy">
+          <p>{slide.subtitle}</p>
+          {i===0?<h1>{slide.title}</h1>:<h2>{slide.title}</h2>}
+          <Link href={categoryLink(slide.category)}>{slide.link} <span aria-hidden>→</span></Link>
         </div>
-      </section>
-      <BrandMarquee brands={brands}/>
+      </div>)}
+      <div className="store-slide-controls">
+        {slides.map((s,i)=><button type="button" key={s.image} aria-label={s.title} aria-pressed={i===active} onClick={()=>setActive(i)}><span/></button>)}
+        <button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?"Пусни слайдовете":"Спри слайдовете"}>{paused?"▶":"Ⅱ"}</button>
+      </div>
+    </section>
+    <BrandMarquee brands={brands}/>
+    <div className="store-shell">
       <section className="store-categories" aria-label="Разгледай категории">
         {departments.map(([name,file])=><Link key={name} href={categoryLink(name)}><Image src={"/categories/"+file+".webp"} alt="" width={300} height={180}/><span>{name}</span></Link>)}
       </section>
