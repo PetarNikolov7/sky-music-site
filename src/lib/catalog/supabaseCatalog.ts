@@ -270,7 +270,7 @@ function normalizeProduct(product: RawProduct): CatalogProduct {
   };
 }
 
-export async function getPublishedCatalogData(mode: "full" | "listing" | "home" = "full"): Promise<PublishedCatalogData> {
+export const getPublishedCatalogData = cache(async (mode: "full" | "listing" | "home" = "full"): Promise<PublishedCatalogData> => {
   const supabase = await createClient();
   const productsQuery = supabase.from("products")
     .select(mode === "home" ? homeProductSelect : productSelect)
@@ -358,7 +358,7 @@ export async function getPublishedCatalogData(mode: "full" | "listing" | "home" 
     brands: rawBrands.map((brand) => brand.name),
     products,
   };
-}
+});
 
 // Metadata and the product page share one query in the same request; no stale cross-request cache.
 export const getPublishedProductBySlug = cache(async (slug: string) => {

@@ -10,6 +10,7 @@ const phoneDisplay = "+359 884 211 761";
 const phoneLink = "tel:+359884211761";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Общи условия",
   description:
     "Общи условия за използване на сайта и заявяване на продукти от SKY MUSIC BG / Скаймюзик БГ ЕООД.",

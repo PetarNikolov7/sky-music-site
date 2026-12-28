@@ -10,6 +10,7 @@ const phoneDisplay = "+359 884 211 761";
 const phoneLink = "tel:+359884211761";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Политика за поверителност (GDPR)",
   description:
     "Политика за поверителност и обработване на лични данни от SKY MUSIC BG / Скаймюзик БГ ЕООД.",

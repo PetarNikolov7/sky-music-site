@@ -8,6 +8,7 @@ const phoneDisplay = "+359 884 211 761";
 const phoneLink = "tel:+359884211761";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cookies" },
   title: "Политика за бисквитки",
   description:
     "Информация за бисквитките и сходните технологии, използвани в сайта на SKY MUSIC BG.",

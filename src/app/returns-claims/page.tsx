@@ -8,6 +8,7 @@ const phoneLink = "tel:+359884211761";
 const returnAddress = "гр. Бургас, ул. Георги Баев 23";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/returns-claims" },
   title: "Отказ, връщане и рекламации",
   description:
     "Информация за право на отказ, връщане на стоки, рекламации и законова гаранция в SKY MUSIC BG.",

@@ -7,6 +7,7 @@ const email = "skymusicstorebg@gmail.com";
 const mapsLink = "https://maps.app.goo.gl/MbzcxmoBwE7t3Y8c6";
 
 const customerLinks = [
+  { label: "Магазин в Бургас", href: "/muzikalen-magazin-burgas" },
   {
     label: "Продукти",
     href: "/products",

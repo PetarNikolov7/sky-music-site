@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import JsonLd from "@/components/JsonLd";
+import { absoluteUrl, catalogUrl, productUrl, conciseText, displayedOffer, breadcrumbStructuredData, STORE_ID } from "@/lib/seo/site";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ChatInquiryButton from "@/components/ChatInquiryButton";
 import SiteHeader from "@/components/SiteHeader";
@@ -39,25 +41,27 @@ export async function generateMetadata({
   if (!product) {
     return {
       title: "Продуктът не е намерен",
+      robots: { index: false, follow: true },
     };
   }
 
+  const url = productUrl(product.slug);
+  const description = conciseText(product.name + " – SKY MUSIC BG, Бургас. " + (product.description || product.subcategory));
+  const images = [{ url: product.image || absoluteUrl("/sky-music-logo-dark-header.png"), alt: product.name }];
   return {
     title: product.name,
-    description: `${product.name} – ${product.description} Категория: ${product.category}. Вид: ${product.subcategory}. SKY MUSIC BG, Бургас.`,
+    description,
+    alternates: { canonical: url },
     openGraph: {
-      title: `${product.name} | SKY MUSIC BG`,
-      description: product.description,
+      title: product.name + " | SKY MUSIC BG",
+      description,
       type: "website",
-      images: [
-        {
-          url: product.image || "/sky-music-logo-dark-header.png",
-          width: 1200,
-          height: 630,
-          alt: product.name,
-        },
-      ],
+      siteName: "SKY MUSIC BG",
+      locale: "bg_BG",
+      url,
+      images,
     },
+    twitter: { card: "summary_large_image", title: product.name + " | SKY MUSIC BG", description, images: images.map(image => image.url) },
   };
 }
 
@@ -78,7 +82,31 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const specs = product.specs ?? [];
   const images = product.images.length ? product.images : product.image ? [product.image] : [];
 
+  const url = productUrl(product.slug);
+  const offer = displayedOffer(product.price);
+  const taxonomy = [
+    { name: "Начало", url: absoluteUrl("/") },
+    { name: "Продукти", url: catalogUrl() },
+    ...(product.category ? [{ name: product.category, url: catalogUrl(product.category) }] : []),
+    ...(product.category && product.subcategory ? [{ name: product.subcategory, url: catalogUrl(product.category, product.subcategory) }] : []),
+    { name: product.name, url },
+  ];
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": url + "#product",
+    name: product.name,
+    url,
+    ...(product.description ? { description: product.description } : {}),
+    ...(images.length ? { image: images } : {}),
+    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+    ...(product.category ? { category: product.subcategory || product.category } : {}),
+    ...(offer ? { offers: { "@type": "Offer", ...offer, url, seller: { "@type": "Store", "@id": STORE_ID, name: "SKY MUSIC BG" } } } : {}),
+    // Availability is deliberately not marked up: the partner confirms it per order.
+  };
   return <main className="storefront product-view">
+    <JsonLd data={schema}/>
+    <JsonLd data={breadcrumbStructuredData(taxonomy)}/>
     <SiteHeader activePage="products"/>
     <div className="store-shell">
       <nav className="catalog-breadcrumb" aria-label="Навигация по продуктите">

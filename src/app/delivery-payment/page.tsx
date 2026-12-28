@@ -6,6 +6,7 @@ const phoneLink = "tel:+359884211761";
 const email = "skymusicstorebg@gmail.com";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/delivery-payment" },
   title: "Доставка и плащане",
   description:
     "Информация за доставка, лично вземане и начините на плащане в SKY MUSIC BG.",

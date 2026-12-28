@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { SITE_URL, absoluteUrl } from "@/lib/seo/site";
 import SiteGlobalElements from "@/components/SiteGlobalElements";
 import "./globals.css";
 import "./local-fonts.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sky-music-site-sigma.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default:
       "SKY MUSIC BG | Музикални инструменти и студио оборудване в Бургас",
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "bg_BG",
-    url: "https://sky-music-site-sigma.vercel.app",
+    url: absoluteUrl("/"),
     siteName: "SKY MUSIC BG",
     title: "SKY MUSIC BG | Музикални инструменти и студио оборудване",
     description:
@@ -37,8 +38,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/sky-music-logo-dark-header.png",
-        width: 1200,
-        height: 630,
+        width: 993,
+        height: 219,
         alt: "SKY MUSIC BG",
       },
     ],

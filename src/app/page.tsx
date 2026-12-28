@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { absoluteUrl, storeStructuredData, websiteStructuredData } from "@/lib/seo/site";
 import Storefront from "@/components/Storefront";
 import { getPublishedCatalogData } from "@/lib/catalog/supabaseCatalog";
 import { selectFeaturedProducts } from "@/lib/catalog/featuredProducts";
@@ -8,7 +10,8 @@ import { selectCampaignProducts } from "@/lib/catalog/campaignProducts";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "SKY MUSIC BG | Музикални инструменти и студио оборудване в Бургас",
+  title: { absolute: "Музикален магазин Бургас – SKY MUSIC BG | Музикални инструменти" },
+  alternates: { canonical: absoluteUrl("/") },
   description:
     "Музикални инструменти, студио оборудване, микрофони и аксесоари от SKY MUSIC BG в Бургас. Разгледайте продуктите и изпратете поръчка през сайта.",
   robots: {
@@ -35,5 +38,5 @@ export default async function HomePage() {
   const campaignIds = new Set(campaigns.map(p => p.id));
   const featured = selectFeaturedProducts(products.filter(p => !campaignIds.has(p.id)));
   const brands = Array.from(new Set(products.map(p => p.brand).filter(Boolean))).sort((a,b) => a.localeCompare(b,"bg"));
-  return <Storefront products={featured} campaigns={campaigns} categories={categories} brands={brands} searchProducts={products.map(searchProductSummary)} />;
+  return <><JsonLd data={storeStructuredData()}/><JsonLd data={websiteStructuredData()}/><Storefront products={featured} campaigns={campaigns} categories={categories} brands={brands} searchProducts={products.map(searchProductSummary)} /></>;
 }
