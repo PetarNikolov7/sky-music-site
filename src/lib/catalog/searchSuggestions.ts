@@ -31,7 +31,7 @@ export function buildSuggestionIndex(products: SearchProduct[]) {
       if(product.subcategory) add(product.subcategory,product.category,{category:product.category,subcategory:product.subcategory});
     }
     if(product.brand) add(product.brand,"Марка",{brand:product.brand});
-    return {product,index:indexCatalogProduct({...product,description:""})};
+    return {product,index:indexCatalogProduct({...product,description:"",searchText:undefined})};
   });
   return {rows,destinations:[...destinations.values()].map(item=>({...item,normalized:normalizeCatalogSearch(item.label)}))};
 }

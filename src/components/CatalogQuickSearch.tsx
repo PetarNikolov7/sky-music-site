@@ -32,15 +32,16 @@ export default function CatalogQuickSearch({products,className,inputId,labelClas
   const [open,setOpen]=useState(false);
   const [active,setActive]=useState(-1);
   const inputRef=useRef<HTMLInputElement>(null);
-  const index=useMemo(()=>buildSuggestionIndex(products),[products]);
-  const suggestions=useMemo(()=>getSearchSuggestions(index,query),[index,query]);
+  const visible=open&&normalizeCatalogSearch(query).length>=2;
+  // Do not build an autocomplete index until a visitor actually uses the field.
+  const index=useMemo(()=>visible?buildSuggestionIndex(products):null,[products,visible]);
+  const suggestions=useMemo(()=>index?getSearchSuggestions(index,query):{products:[],destinations:[]},[index,query]);
   const destinations=showDestinations?suggestions.destinations:[];
   const options=[
     ...destinations.map(d=>({kind:"destination" as const,href:d.href,label:d.label,context:d.context})),
     ...suggestions.products.map(p=>({kind:"product" as const,href:"/products/"+encodeURIComponent(p.id),label:p.name,product:p})),
     {kind:"all" as const,href:"/products?"+new URLSearchParams({q:query.trim()}).toString(),label:"Виж всички резултати"},
   ];
-  const visible=open&&normalizeCatalogSearch(query).length>=2;
   const selected=visible&&active>=0&&active<options.length?active:-1;
   const close=()=>{setOpen(false);setActive(-1);};
   function change(next:string){if(onChange)onChange(next);else setLocal(next);setOpen(true);setActive(-1);}

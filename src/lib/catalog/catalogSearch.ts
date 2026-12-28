@@ -15,13 +15,14 @@ export function normalizeCatalogSearch(value: string) {
 
 type Searchable = {
   name: string; brand: string; category: string; subcategory: string;
-  description: string; specs?: {label: string; value: string}[];
+  description?: string; specs?: {label: string; value: string}[];
+  searchText?: string;
 };
 
 export function indexCatalogProduct(product: Searchable) {
   const title = normalizeCatalogSearch(product.name);
   const brand = normalizeCatalogSearch(product.brand);
-  const text = normalizeCatalogSearch([product.category, product.subcategory, product.description,
+  const text = product.searchText ?? normalizeCatalogSearch([product.category, product.subcategory, product.description,
     ...(product.specs ?? []).map(spec => spec.label + " " + spec.value)].join(" "));
   return { title, titleCompact: title.replaceAll(" ", ""), brand, brandCompact: brand.replaceAll(" ", ""), text };
 }

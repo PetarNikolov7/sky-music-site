@@ -51,7 +51,7 @@ export default function Storefront({products,campaigns,categories,brands,searchP
     </div>
     <section className="store-hero" aria-label="Разгледай категориите" onMouseEnter={()=>setHovering(true)} onMouseLeave={()=>setHovering(false)} onFocus={()=>setHovering(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHovering(false)}}>
       {slides.map((slide,i)=><div key={slide.image} className={"store-slide"+(slide.dark?" dark":"")+(slide.campaign?" campaign":"")+(i===active?" current":"")} aria-hidden={i!==active} inert={i!==active}>
-        <Image src={"/redesign/"+slide.image} fill sizes="100vw" alt="" priority={i===0} className="store-hero-image"/>
+        <Image src={"/redesign/"+slide.image} fill sizes="100vw" alt="" preload={i===0} fetchPriority={i===0?undefined:"low"} className="store-hero-image"/>
         <div className="store-slide-copy">
           {i===0?<h1>{slide.title}</h1>:<h2>{slide.title}</h2>}
           <Link href={categoryLink(slide.category)}>{slide.link} <span aria-hidden>→</span></Link>
@@ -70,7 +70,7 @@ export default function Storefront({products,campaigns,categories,brands,searchP
       <section className="store-selection">
         <div className="store-heading"><h2>Избрани продукти</h2><Link href="/products">Целият каталог →</Link></div>
         {featured.length?<div className="store-grid">
-          {featured.map(p=><Link key={p.id} href={"/products/"+encodeURIComponent(p.id)} className="store-product">
+          {featured.map(p=><Link key={p.id} href={"/products/"+encodeURIComponent(p.id)} prefetch={false} className="store-product">
             <div className="store-product-image">{p.image?<Image src={p.image} alt={p.name} fill sizes="(max-width: 680px) 46vw, (max-width: 1000px) 33vw, 24vw"/>:<span>SKY MUSIC BG</span>}</div>
             <p>{p.brand}</p><h3>{p.name}</h3>
             <div className="store-price">{p.price}</div>
@@ -80,7 +80,7 @@ export default function Storefront({products,campaigns,categories,brands,searchP
       {!!campaigns.length&&<section className="store-campaigns" aria-label="Препоръчани предложения">
         {campaigns.map(p=>{
           const logoIndex=brandLogoIndex.get(p.brand.toLowerCase());
-          return <Link key={p.id} href={"/products/"+encodeURIComponent(p.id)} className="store-campaign">
+          return <Link key={p.id} href={"/products/"+encodeURIComponent(p.id)} prefetch={false} className="store-campaign">
             <div className="store-campaign-copy">
               <p className="store-campaign-category">{p.subcategory||p.category}</p>
               <h2>{p.name}</h2>

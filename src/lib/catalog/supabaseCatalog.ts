@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { complementaryRules, selectComplementaryProducts } from "./complementaryProducts";
 
@@ -359,7 +360,8 @@ export async function getPublishedCatalogData(mode: "full" | "listing" | "home" 
   };
 }
 
-export async function getPublishedProductBySlug(slug: string) {
+// Metadata and the product page share one query in the same request; no stale cross-request cache.
+export const getPublishedProductBySlug = cache(async (slug: string) => {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -379,7 +381,7 @@ export async function getPublishedProductBySlug(slug: string) {
 
   const raw = data as unknown as RawProduct & { category_id: string; subcategory_id: string };
   return { ...normalizeProduct(raw), categoryId: raw.category_id, subcategoryId: raw.subcategory_id };
-}
+});
 
 // Fetch just four published cards in the same subcategory, not the whole catalogue.
 export async function getRelatedPublishedProducts(product: { slug: string; categoryId: string; subcategoryId: string }): Promise<CatalogProduct[]> {

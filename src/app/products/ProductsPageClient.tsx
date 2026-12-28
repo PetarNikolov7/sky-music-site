@@ -14,8 +14,8 @@ import { createCatalogMatcher, indexCatalogProduct, parseCatalogPriceParam } fro
 export type ProductsPageCatalogCategory = { name: string; subcategories: string[] };
 export type ProductsPageProduct = {
   id: string; name: string; brand: string; category: string; subcategory: string;
-  price: string; status: string; description: string; imageLabel?: string; image?: string;
-  images?: string[]; badges?: string[]; specs?: {label:string;value:string}[]; featured?: boolean;
+  price: string; status: string; searchText: string; image?: string;
+  badges?: string[]; featured?: boolean;
 };
 export type ProductsPageClientProps = {
   catalogCategories: ProductsPageCatalogCategory[];
@@ -59,20 +59,20 @@ function FilterLink({href,className,children,onSelect}:{href:string;className?:s
 function ProductCard({product:p}:{product:ProductsPageProduct}) {
   const badges=(p.badges??[]).filter(b=>b!==p.status&&b!=="По заявка").slice(0,2);
   return <article className="catalog-card">
-    <Link href={productHref(p.id)} className="catalog-photo" aria-label={p.name}>
+    <Link href={productHref(p.id)} prefetch={false} className="catalog-photo" aria-label={p.name}>
       {p.image?<Image src={p.image} alt={p.name} fill sizes="(max-width:640px) 45vw,(max-width:1100px) 32vw,260px"/>:<div className="catalog-placeholder">SKY MUSIC BG</div>}
       {p.status==="Изчерпан"&&<span className="catalog-stock unavailable">Изчерпан</span>}
       {p.status==="Наличен"&&<span className="catalog-stock">Наличен</span>}
     </Link>
     <div className="catalog-card-body">
-      <Link href={productHref(p.id)} className="catalog-card-name">
+      <Link href={productHref(p.id)} prefetch={false} className="catalog-card-name">
         <p>{p.brand}</p><h2>{p.name}</h2><small>{p.subcategory}</small>
       </Link>
       {!!badges.length&&<div className="catalog-badges">{badges.map(b=><span key={b}>{b}</span>)}</div>}
       <p className="catalog-price">{p.price}</p>
       <div className="catalog-actions">
         <ChatInquiryButton productName={p.name} className="store-btn-secondary">Запитване</ChatInquiryButton>
-        <Link href={requestHref(p)} className="store-btn-primary">Поръчка / доставка</Link>
+        <Link href={requestHref(p)} prefetch={false} className="store-btn-primary">Поръчка / доставка</Link>
       </div>
     </div>
   </article>
