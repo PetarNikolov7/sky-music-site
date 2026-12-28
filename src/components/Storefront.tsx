@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import BrandGrid from "@/components/BrandGrid";
 import BrandMarquee from "@/components/BrandMarquee";
+import { brandLogoIndex, brandLogoStyle } from "@/data/brandLogos";
 import type { CatalogProduct, CatalogCategory } from "@/lib/catalog/supabaseCatalog";
 
 const departments = [
@@ -21,7 +22,7 @@ const slides = [
 ];
 const categoryLink = (name:string, sub?:string) => "/products?" + new URLSearchParams({category:name,...(sub?{subcategory:sub}:{})}).toString();
 
-export default function Storefront({products,categories,brands}:{products:CatalogProduct[],categories:CatalogCategory[],brands:string[]}) {
+export default function Storefront({products,campaigns,categories,brands}:{products:CatalogProduct[],campaigns:CatalogProduct[],categories:CatalogCategory[],brands:string[]}) {
   const [active,setActive] = useState(0);
   const [paused,setPaused] = useState(false);
   const [hovering,setHovering] = useState(false);
@@ -79,7 +80,23 @@ export default function Storefront({products,categories,brands}:{products:Catalo
           </Link>)}
         </div>:<p className="store-empty">Разгледай категориите или се свържи с нас за актуалните предложения.</p>}
       </section>
-      <section className="store-band"><Image src="/redesign/bundle.jpg" alt="Китара и аксесоари" width={750} height={420}/><div><h2>Готов за следващата репетиция?</h2><p>Инструменти и аксесоари за твоето свирене.</p><Link href={categoryLink("Струнни")}>Разгледай →</Link></div></section>
+      {!!campaigns.length&&<section className="store-campaigns" aria-label="Препоръчани предложения">
+        {campaigns.map(p=>{
+          const logoIndex=brandLogoIndex.get(p.brand.toLowerCase());
+          return <Link key={p.id} href={"/products/"+encodeURIComponent(p.id)} className="store-campaign">
+            <div className="store-campaign-copy">
+              <p className="store-campaign-category">{p.subcategory||p.category}</p>
+              <h2>{p.name}</h2>
+              <p className="store-campaign-price">{p.price}</p>
+              <span className="store-campaign-cta">Виж продукта</span>
+            </div>
+            <div className="store-campaign-visual">
+              {logoIndex!==undefined?<span className="store-brand-logo" aria-label={p.brand} role="img" style={brandLogoStyle(logoIndex)}/>:<span className="store-campaign-brand">{p.brand}</span>}
+              <div className="store-campaign-photo"><Image src={p.image!} fill sizes="(max-width:760px) 46vw, 23vw" alt=""/></div>
+            </div>
+          </Link>
+        })}
+      </section>}
       <BrandGrid brands={brands}/>
     </div>
   </main>

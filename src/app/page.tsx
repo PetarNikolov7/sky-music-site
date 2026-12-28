@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Storefront from "@/components/Storefront";
 import { getPublishedCatalogData } from "@/lib/catalog/supabaseCatalog";
 import { selectFeaturedProducts } from "@/lib/catalog/featuredProducts";
+import { selectCampaignProducts } from "@/lib/catalog/campaignProducts";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +29,10 @@ export default async function HomePage() {
     console.error("Failed to load Supabase homepage products.", error);
   }
 
-  // Rotate six cards per fresh server render, using only the already-loaded data.
-  const featured = selectFeaturedProducts(products);
+  // Use the already-loaded catalogue for both the editorial campaigns and rotating cards.
+  const campaigns = selectCampaignProducts(products);
+  const campaignIds = new Set(campaigns.map(p => p.id));
+  const featured = selectFeaturedProducts(products.filter(p => !campaignIds.has(p.id)));
   const brands = Array.from(new Set(products.map(p => p.brand).filter(Boolean))).sort((a,b) => a.localeCompare(b,"bg"));
-  return <Storefront products={featured} categories={categories} brands={brands} />;
+  return <Storefront products={featured} campaigns={campaigns} categories={categories} brands={brands} />;
 }
