@@ -15,10 +15,10 @@ const departments = [
   ["Студио", "studio"], ["Аксесоари", "accessories"],
 ];
 const slides = [
-  { image:"campaign-guitars.webp", title:"Акустични китари", subtitle:"Открий своя звук.", category:"Струнни", link:"Разгледай китарите", dark:true, campaign:true },
-  { image:"campaign-keys.webp", title:"Пиана и синтезатори", subtitle:"От първия акорд до голямата сцена.", category:"Клавишни", link:"Виж клавишните", dark:true, campaign:true },
-  { image:"mic.jpg", title:"Микрофони за запис", subtitle:"Всеки детайл има значение.", category:"Микрофони", link:"Виж микрофоните", dark:true, campaign:false },
-  { image:"campaign-sound.webp", title:"Професионално озвучаване", subtitle:"Силен, чист звук за всяка сцена.", category:"Озвучаване", link:"Виж озвучаването", dark:true, campaign:true },
+  { image:"campaign-guitars.webp", title:"Акустични китари", category:"Струнни", link:"Разгледай китарите", dark:true, campaign:true },
+  { image:"campaign-keys.webp", title:"Пиана и синтезатори", category:"Клавишни", link:"Виж клавишните", dark:true, campaign:true },
+  { image:"mic.jpg", title:"Микрофони за запис", category:"Микрофони", link:"Виж микрофоните", dark:true, campaign:false },
+  { image:"campaign-sound.webp", title:"Професионално озвучаване", category:"Озвучаване", link:"Виж озвучаването", dark:true, campaign:true },
 ];
 const categoryLink = (name:string, sub?:string) => "/products?" + new URLSearchParams({category:name,...(sub?{subcategory:sub}:{})}).toString();
 
@@ -55,7 +55,6 @@ export default function Storefront({products,campaigns,categories,brands}:{produ
       {slides.map((slide,i)=><div key={slide.image} className={"store-slide"+(slide.dark?" dark":"")+(slide.campaign?" campaign":"")+(i===active?" current":"")} aria-hidden={i!==active} inert={i!==active}>
         <Image src={"/redesign/"+slide.image} fill sizes="100vw" alt="" priority={i===0} className="store-hero-image"/>
         <div className="store-slide-copy">
-          <p>{slide.subtitle}</p>
           {i===0?<h1>{slide.title}</h1>:<h2>{slide.title}</h2>}
           <Link href={categoryLink(slide.category)}>{slide.link} <span aria-hidden>→</span></Link>
         </div>
