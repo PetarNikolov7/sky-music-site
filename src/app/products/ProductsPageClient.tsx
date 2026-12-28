@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import ChatInquiryButton from "@/components/ChatInquiryButton";
@@ -129,6 +129,22 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
   const params=useSearchParams();
   const [search,setSearch]=useState(initialQuery);
   const [mobileFilters,setMobileFilters]=useState(false);
+  const filterDialog=useRef<HTMLDialogElement>(null);
+  const filterTrigger=useRef<HTMLButtonElement>(null);
+  function openFilters() {
+    filterDialog.current?.showModal();
+    setMobileFilters(true);
+  }
+  function closeFilters() { filterDialog.current?.close(); }
+  useEffect(()=>{
+    if(!mobileFilters)return;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    const desktop=window.matchMedia("(min-width: 901px)");
+    const onResize=()=>{if(desktop.matches)filterDialog.current?.close();};
+    desktop.addEventListener("change",onResize);
+    return ()=>{document.body.style.overflow=previous;desktop.removeEventListener("change",onResize);};
+  },[mobileFilters]);
   const category=catalogCategories.find(c=>c.name===params.get("category"));
   const selected=category?.name??"";
   const sub=category?.subcategories.find(s=>s===params.get("subcategory"))??"";
@@ -144,7 +160,7 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
   const state:FilterState={category:selected,subcategory:sub,brand,q:search,min,max,sort};
   const href=(patch:Partial<FilterState>={})=>catalogHref({...state,...patch});
   const update=(patch:Partial<FilterState>)=>window.history.pushState(null,"",href(patch));
-  const clear=()=>{setSearch("");setMobileFilters(false);window.history.pushState(null,"","/products")};
+  const clear=()=>{setSearch("");closeFilters();window.history.pushState(null,"","/products")};
   const indexed=useMemo(()=>products.map(product=>({product,index:indexCatalogProduct(product),price:priceInEuro(product.price)})),[products]);
   const matcher=createCatalogMatcher(search);
   const searched=indexed.flatMap(row=>{
@@ -176,7 +192,7 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
   })();
   const availableBrands=allBrands.filter(b=>facets.brandCounts.has(b)||b===brand);
   const hasFilters=!!(selected||sub||brand||search.trim()||min||max||sort!=="recommended");
-  const filters=<>
+  const filters=(prefix:string)=><>
     <div className="catalog-filter-group">
       <h2>Категории</h2>
       <FilterLink className={!selected?"selected":""} href={href({category:"",subcategory:""})}>Всички продукти <span className="catalog-facet-count">{facets.total}</span></FilterLink>
@@ -186,8 +202,8 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
       </div>)}
     </div>
     <div className="catalog-filter-group">
-      <label htmlFor="catalog-brand">Марка</label>
-      <select id="catalog-brand" value={brand} onChange={e=>update({brand:e.target.value})}><option value="">Всички марки</option>{availableBrands.map(b=><option key={b} value={b}>{b} ({facets.brandCounts.get(b)??0})</option>)}</select>
+      <label htmlFor={prefix+"-brand"}>Марка</label>
+      <select id={prefix+"-brand"} value={brand} onChange={e=>update({brand:e.target.value})}><option value="">Всички марки</option>{availableBrands.map(b=><option key={b} value={b}>{b} ({facets.brandCounts.get(b)??0})</option>)}</select>
     </div>
     <PriceRange key={min+"|"+max} min={min} max={max} onApply={(min,max)=>update({min,max})}/>
   </>;
@@ -219,12 +235,22 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
           <input id="catalog-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} maxLength={120} placeholder="Търси продукт, модел или марка"/>
           <button type="submit" className="store-btn-primary">Търси</button>
         </form>
-        <button className="store-btn-secondary catalog-mobile-toggle" aria-expanded={mobileFilters} aria-controls="catalog-mobile-filters" onClick={()=>setMobileFilters(x=>!x)}>Категории и филтри {mobileFilters?"−":"+"}</button>
+        <button ref={filterTrigger} type="button" className="store-btn-secondary catalog-mobile-toggle" aria-expanded={mobileFilters} aria-haspopup="dialog" aria-controls="catalog-mobile-filters" onClick={openFilters}>Категории и филтри <span aria-hidden="true">☷</span></button>
         {hasFilters&&<button className="catalog-clear" onClick={clear}>Изчисти всичко</button>}
       </div>
       {!!chips.length&&<div className="catalog-active" aria-label="Активни филтри">{chips.map(({label,patch})=><button type="button" key={JSON.stringify(patch)} onClick={()=>{if(patch.q==="")setSearch("");update(patch)}} aria-label={`Премахни филтър ${label}`}>{label}<span aria-hidden="true">×</span></button>)}</div>}
       <div className="catalog-layout">
-        <aside className={"catalog-sidebar"+(mobileFilters?" is-open":"")} id="catalog-mobile-filters" aria-label="Филтри">{filters}{mobileFilters&&<button type="button" className="store-btn-primary catalog-show-results" onClick={()=>{setMobileFilters(false);document.getElementById("catalog-results")?.scrollIntoView({block:"start"})}}>Покажи {facets.products.length} резултата</button>}</aside>
+        <aside className="catalog-sidebar" aria-label="Филтри">{filters("catalog-desktop")}</aside>
+        <dialog ref={filterDialog} id="catalog-mobile-filters" className="catalog-filter-dialog" aria-labelledby="catalog-mobile-filter-title" onClose={()=>{setMobileFilters(false);filterTrigger.current?.focus({preventScroll:true});}}>
+          <div className="catalog-filter-sheet">
+            <header><h2 id="catalog-mobile-filter-title">Категории и филтри</h2><button type="button" onClick={closeFilters} aria-label="Затвори филтрите">×</button></header>
+            <div className="catalog-filter-sheet-body">{mobileFilters&&filters("catalog-mobile")}</div>
+            <footer>
+              {hasFilters&&<button type="button" className="store-btn-secondary" onClick={clear}>Изчисти</button>}
+              <button type="button" className="store-btn-primary" onClick={()=>{closeFilters();document.getElementById("catalog-results")?.scrollIntoView({block:"start"});}}>Покажи {facets.products.length} {facets.products.length===1?"продукт":"продукта"}</button>
+            </footer>
+          </div>
+        </dialog>
         <ProductResults key={JSON.stringify([selected,sub,brand,search,min,max,sort])} products={facets.products} clear={clear} sort={sort} setSort={sort=>update({sort})}/>
       </div>
     </div>

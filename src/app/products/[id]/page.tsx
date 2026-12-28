@@ -87,11 +87,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <Link href={makeSubcategoryLink(product.category,product.subcategory)}>{product.subcategory}</Link>
       </nav>
       <div className="product-layout">
-        <section className="product-gallery" aria-label="Снимки на продукта">
-          {images.length?<ProductImageGallery key={product.slug} productName={product.name} images={images} fallbackImage={product.image}/>:<div className="product-no-photo">SKY MUSIC BG</div>}
-          <Link className="product-back" href={makeSubcategoryLink(product.category,product.subcategory)}>← Назад към {product.subcategory}</Link>
-        </section>
-        <section className="product-overview">
+        <section className="product-overview product-summary">
           {!!product.brand&&<Link href={"/products?brand="+encodeURIComponent(product.brand)} className="product-brand">{product.brand}</Link>}
           <h1>{product.name}</h1>
           <p className="product-kind">{product.subcategory}</p>
@@ -101,6 +97,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {badges.map(b=><span key={b}>{b}</span>)}
           </div>
           <div className="product-price"><span>{priceParts[0]}</span>{priceParts.length>1&&<small> / {priceParts.slice(1).join(" / ")}</small>}</div>
+        </section>
+        <section className="product-gallery" aria-label="Снимки на продукта">
+          {images.length?<ProductImageGallery key={product.slug} productName={product.name} images={images} fallbackImage={product.image}/>:<div className="product-no-photo">SKY MUSIC BG</div>}
+          <Link className="product-back" href={makeSubcategoryLink(product.category,product.subcategory)}>← Назад към {product.subcategory}</Link>
+        </section>
+        <section className="product-overview product-purchase">
           <div className="product-action-group">
             <ChatInquiryButton productName={product.name} className="store-btn-secondary">Запитване</ChatInquiryButton>
             <Link href={makeRequestLink(product.name,product.slug)} className="store-btn-primary">Поръчка / доставка →</Link>

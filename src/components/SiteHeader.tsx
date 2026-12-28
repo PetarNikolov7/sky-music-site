@@ -59,11 +59,15 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
       }
     }
 
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    function handleResize() { if (desktop.matches) closeMobileMenu(); }
+    desktop.addEventListener("change", handleResize);
     window.addEventListener("keydown", handleEscape);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleEscape);
+      desktop.removeEventListener("change", handleResize);
     };
   }, [mobileMenuOpen]);
 
@@ -144,7 +148,8 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
   }
 
   function toggleMobileMenu() {
-    setMobileMenuOpen((current) => !current);
+    setMobileProductsOpen(true);
+    setMobileMenuOpen(true);
   }
 
   function toggleMobileProducts() {
@@ -347,6 +352,8 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
             </Link>
           </nav>
 
+          <div className="mobile-header-actions lg:hidden">
+          <Link href="/products" className="mobile-catalog-shortcut" onClick={closeMobileMenu}>Каталог</Link>
           <button
             type="button"
             onClick={toggleMobileMenu}
@@ -358,11 +365,12 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
             <span className="h-0.5 w-5 bg-white" />
             <span className="h-0.5 w-5 bg-white" />
           </button>
+          </div>
         </div>
       </header>
 
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-white text-[#10203a] lg:hidden">
+        <div className="mobile-site-menu fixed inset-0 z-[100] flex flex-col bg-white text-[#10203a] lg:hidden">
           <div className="shrink-0 bg-[#0b182f] border-b border-white/10 px-5 py-4 md:px-8">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
               <Link
@@ -394,6 +402,11 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
 
           <nav className="min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-8">
             <div className="mx-auto grid max-w-7xl gap-2">
+              <form className="mobile-menu-search" action="/products" role="search">
+                <label htmlFor="mobile-menu-query" className="sr-only">Търсене в каталога</label>
+                <input id="mobile-menu-query" name="q" type="search" placeholder="Търси продукт или марка" required maxLength={120}/>
+                <button type="submit" className="store-btn-primary">Търси</button>
+              </form>
               <Link
                 href="/"
                 onClick={closeMobileMenu}
@@ -471,7 +484,7 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
                                   onClick={closeMobileMenu}
                                   className="mb-2 block rounded-lg border border-[#d6e2fc] bg-white px-3 py-3 text-sm font-bold text-[#174de9]"
                                 >
-                                  Подкатегории в {category.name} →
+                                  Всички в {category.name} →
                                 </Link>
 
                                 {category.subcategories.map((subcategory) => (

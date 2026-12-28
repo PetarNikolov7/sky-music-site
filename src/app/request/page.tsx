@@ -498,7 +498,7 @@ function RequestPageContent() {
                 вземането от магазина.
               </p>
 
-              <div className="mt-6 grid gap-3">
+              <div className="request-contact-cards mt-6 grid gap-3">
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
                   <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-600">
                     Телефон
@@ -537,7 +537,7 @@ function RequestPageContent() {
 
             <Link
               href="/products"
-              className="mt-4 store-btn-secondary"
+              className="request-back mt-4 store-btn-secondary"
             >
               ← Назад към категориите
             </Link>
