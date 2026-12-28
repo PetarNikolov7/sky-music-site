@@ -26,6 +26,11 @@ const categoryImages:Record<string,string> = {
   Клавишни:"keyboards", Струнни:"strings", Озвучаване:"sound", Ударни:"drums",
   Духови:"wind", Микрофони:"microphones", Студио:"studio", Аксесоари:"accessories",
 };
+const categoryBanners:Record<string,string> = {
+  Клавишни:"campaign-keys.webp", Струнни:"campaign-guitars.webp", Озвучаване:"campaign-sound.webp",
+  Ударни:"category-drums.webp", Духови:"category-wind.webp", Микрофони:"mic.jpg",
+  Студио:"category-studio.webp", Аксесоари:"category-accessories.webp",
+};
 const pageSize = 24;
 const productHref = (id:string) => "/products/"+encodeURIComponent(id);
 const requestHref = (p:ProductsPageProduct) => "/request?"+new URLSearchParams({product:p.name,productSlug:p.id}).toString();
@@ -127,6 +132,7 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
   const category=catalogCategories.find(c=>c.name===params.get("category"));
   const selected=category?.name??"";
   const sub=category?.subcategories.find(s=>s===params.get("subcategory"))??"";
+  const banner=selected?categoryBanners[selected]:undefined;
   const allBrands=useMemo(()=>Array.from(new Set(products.map(p=>p.brand).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"bg")),[products]);
   const brand=allBrands.find(b=>b===params.get("brand"))??"";
   const rawMin=parseCatalogPriceParam(params.get("min"));
@@ -199,22 +205,21 @@ function CatalogContent({catalogCategories,products,initialQuery}:{catalogCatego
         {selected&&<><span>/</span><FilterLink href={href({subcategory:""})}>{selected}</FilterLink></>}
         {sub&&<><span>/</span><span>{sub}</span></>}
       </nav>
-      <section className="catalog-intro">
-        <h1>{sub||selected||"Музикални инструменти"}</h1>
-        <p>{sub||selected?"Разгледай продуктите и намери подходящия за теб модел.":"Инструменти, озвучаване, студийно оборудване и аксесоари."}</p>
-      </section>
+      {selected?<section className="catalog-category-banner" aria-labelledby="catalog-category-title">
+        {banner&&<div className="catalog-category-banner-image"><Image src={"/redesign/"+banner} alt="" fill sizes="(max-width:640px) 72vw,(max-width:1500px) 64vw,900px" loading="eager"/></div>}
+        <h1 id="catalog-category-title">{sub||selected}</h1>
+      </section>:<section className="catalog-intro">
+        <h1>Музикални инструменти</h1>
+        <p>Инструменти, озвучаване, студийно оборудване и аксесоари.</p>
+      </section>}
       {!selected&&!search&&<nav className="catalog-category-tiles" aria-label="Основни категории">{catalogCategories.map(c=><FilterLink href={href({category:c.name,subcategory:""})} key={c.name}>{categoryImages[c.name]&&<Image src={"/categories/"+categoryImages[c.name]+".webp"} alt="" width={180} height={105}/>}<span>{c.name}</span></FilterLink>)}</nav>}
-      {!!category?.subcategories.length&&<nav className="catalog-category-pills" aria-label="Подкатегории">
-        <FilterLink className={!sub?"selected":""} href={href({subcategory:""})}>Всички</FilterLink>
-        {category.subcategories.map(s=><FilterLink key={s} className={sub===s?"selected":""} href={href({subcategory:s})}>{s}</FilterLink>)}
-      </nav>}
       <div className="catalog-search-row">
         <form className="catalog-search-form" role="search" onSubmit={event=>{event.preventDefault();update({q:search})}}>
           <label htmlFor="catalog-search" className="sr-only">Търсене в каталога</label>
           <input id="catalog-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} maxLength={120} placeholder="Търси продукт, модел или марка"/>
           <button type="submit" className="store-btn-primary">Търси</button>
         </form>
-        <button className="store-btn-secondary catalog-mobile-toggle" aria-expanded={mobileFilters} aria-controls="catalog-mobile-filters" onClick={()=>setMobileFilters(x=>!x)}>Филтри {mobileFilters?"−":"+"}</button>
+        <button className="store-btn-secondary catalog-mobile-toggle" aria-expanded={mobileFilters} aria-controls="catalog-mobile-filters" onClick={()=>setMobileFilters(x=>!x)}>Категории и филтри {mobileFilters?"−":"+"}</button>
         {hasFilters&&<button className="catalog-clear" onClick={clear}>Изчисти всичко</button>}
       </div>
       {!!chips.length&&<div className="catalog-active" aria-label="Активни филтри">{chips.map(({label,patch})=><button type="button" key={JSON.stringify(patch)} onClick={()=>{if(patch.q==="")setSearch("");update(patch)}} aria-label={`Премахни филтър ${label}`}>{label}<span aria-hidden="true">×</span></button>)}</div>}
