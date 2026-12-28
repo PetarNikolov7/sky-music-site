@@ -428,6 +428,13 @@ a {
 .product-details .product-description p{max-width:1000px}
 .product-related{border-top:1px solid #e3e9f2;margin-top:38px;padding-top:28px}
 .product-related .store-price{font-size:clamp(13px,1.5vw,17px)}
+.product-accessories{scroll-margin-top:115px;padding:24px clamp(12px,2.4vw,30px);border:1px solid #e0e7f2;background:#f6f8fc;border-radius:12px}
+.product-accessories-heading{margin-bottom:20px}
+.product-accessories-heading h2{font-size:clamp(24px,2.7vw,36px);font-weight:730;letter-spacing:-.04em;line-height:1.16}
+.product-accessories-heading p{color:#5d6b80;font-size:13px;margin-top:8px;line-height:1.55}
+.product-accessories .store-grid{gap:12px}
+@media(max-width:640px){.product-accessories{padding:16px 10px}.product-accessories-heading{margin-bottom:14px}.product-accessories .store-grid{gap:10px 8px}}
+
 @media(max-width:760px){.product-layout{grid-template-columns:minmax(0,1fr);gap:22px}.product-gallery-main{max-height:420px}.product-details{margin-top:28px;gap:24px}.product-lightbox-image{height:min(62dvh,600px)}.product-related .store-heading{align-items:flex-start}}
 
 /* Catalog refinement: live search, scoped facets and an explicit price range. */

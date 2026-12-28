@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { complementaryRules, selectComplementaryProducts } from "./complementaryProducts";
 
 export type CatalogProductSpec = {
   label: string;
@@ -402,4 +403,43 @@ export async function getRelatedPublishedProducts(product: { slug: string; categ
     return [];
   }
   return ((data ?? []) as unknown as RawProduct[]).map(normalizeProduct);
+}
+
+// Limit the accessory search to explicitly relevant, active subcategories.
+// This does not fetch the complete catalogue or any gallery/specification data.
+export async function getComplementaryPublishedProducts(product: CatalogProduct): Promise<CatalogProduct[]> {
+  const rules=complementaryRules(product);
+  if(!rules.length)return [];
+  const supabase=await createClient();
+  const names=[...new Set(rules.map(r=>r.subcategory))];
+  const taxonomy=await supabase.from("subcategories")
+    .select("id,name,categories(name)")
+    .eq("is_active",true)
+    .in("name",names);
+  if(taxonomy.error){
+    console.error("Accessory taxonomy query failed:",taxonomy.error.message);
+    return [];
+  }
+  const ids=((taxonomy.data??[]) as unknown as {id:string;name:string;categories:RelationName}[])
+    .filter(s=>rules.some(r=>r.subcategory===s.name&&r.category===getRelationName(s.categories)))
+    .map(s=>s.id);
+  if(!ids.length)return [];
+  const result=await supabase.from("products")
+    .select(homeProductSelect)
+    .eq("is_published",true)
+    .in("subcategory_id",ids)
+    .neq("slug",product.slug)
+    .neq("stock_status","out_of_stock")
+    .gt("price_amount",0)
+    .order("price_amount",{ascending:true})
+    .order("id",{ascending:true})
+    .order("is_primary",{referencedTable:"product_images",ascending:false})
+    .order("sort_order",{referencedTable:"product_images",ascending:true})
+    .limit(1,{referencedTable:"product_images"})
+    .limit(120);
+  if(result.error){
+    console.error("Accessory products query failed:",result.error.message);
+    return [];
+  }
+  return selectComplementaryProducts(product,((result.data??[]) as unknown as RawProduct[]).map(normalizeProduct),rules);
 }

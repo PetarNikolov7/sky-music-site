@@ -5,7 +5,7 @@ import Image from "next/image";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ChatInquiryButton from "@/components/ChatInquiryButton";
 import SiteHeader from "@/components/SiteHeader";
-import { getPublishedProductBySlug, getRelatedPublishedProducts } from "@/lib/catalog/supabaseCatalog";
+import { getPublishedProductBySlug, getRelatedPublishedProducts, getComplementaryPublishedProducts } from "@/lib/catalog/supabaseCatalog";
 
 
 type ProductPageProps = {
@@ -69,7 +69,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const related = await getRelatedPublishedProducts(product).catch(() => []);
+  const [related, accessories] = await Promise.all([
+    getRelatedPublishedProducts(product).catch(() => []),
+    getComplementaryPublishedProducts(product).catch(() => []),
+  ]);
   const priceParts = product.price.split(" / ");
   const badges = (product.badges ?? []).filter(b => b !== product.status && b !== "По заявка");
   const specs = product.specs ?? [];
@@ -110,6 +113,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <nav className="product-jump" aria-label="Информация за продукта">
             {!!product.description&&<a href="#description">Описание</a>}
             {!!specs.length&&<a href="#specifications">Характеристики</a>}
+            {!!accessories.length&&<a href="#accessories">Аксесоари</a>}
             <Link href="/delivery-payment">Доставка и плащане</Link>
           </nav>
         </section>
@@ -121,6 +125,18 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <dl>{specs.map((spec,i)=><div key={i}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl>
         </section>}
       </div>}
+      {!!accessories.length&&<section id="accessories" className="product-related product-accessories" aria-labelledby="accessories-heading">
+        <div className="product-accessories-heading">
+          <h2 id="accessories-heading">Допълни комплекта</h2>
+          <p>Още предложения за този тип инструмент. Провери размера, свързването и съвместимостта преди поръчка.</p>
+        </div>
+        <div className="store-grid">
+          {accessories.map(item=><Link className="store-product" key={item.slug} href={"/products/"+encodeURIComponent(item.slug)} prefetch={false}>
+            <div className="store-product-image">{item.image&&<Image src={item.image} alt={item.name} fill sizes="(max-width: 640px) 45vw, (max-width: 980px) 30vw, 23vw"/>}</div>
+            <p>{item.subcategory}</p><h3>{item.name}</h3><div className="store-price">{item.price}</div>
+          </Link>)}
+        </div>
+      </section>}
       {!!related.length&&<section className="product-related">
         <div className="store-heading"><h2>Подобни продукти</h2><Link href={makeSubcategoryLink(product.category,product.subcategory)}>Всички в {product.subcategory} →</Link></div>
         <div className="store-grid">
