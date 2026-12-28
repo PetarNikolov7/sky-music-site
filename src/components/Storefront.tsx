@@ -81,7 +81,6 @@ export default function Storefront({products,categories,brands}:{products:Catalo
       </section>
       <section className="store-band"><Image src="/redesign/bundle.jpg" alt="Китара и аксесоари" width={750} height={420}/><div><h2>Готов за следващата репетиция?</h2><p>Инструменти и аксесоари за твоето свирене.</p><Link href={categoryLink("Струнни")}>Разгледай →</Link></div></section>
       <BrandGrid brands={brands}/>
-      <section className="store-service"><div><strong>Магазин в Бургас</strong><p>ул. Георги Баев 23</p></div><div><strong>Доставка в България</strong><p>Еконт и Спиди</p></div><div><strong>Помощ при избор</strong><p><a href="tel:+359884211761">0884 211 761</a></p></div></section>
     </div>
   </main>
 }

@@ -167,6 +167,22 @@ export default function SiteHeader({ activePage = "home", categories = catalogCa
 
   return (
     <>
+      <div className="site-service-strip" aria-label="Информация за магазина">
+        <div className="site-service-inner">
+          <div className="site-service-item">
+            <strong>Магазин в Бургас</strong>
+            <span>ул. Георги Баев 23</span>
+          </div>
+          <div className="site-service-item">
+            <strong>Доставка в България</strong>
+            <span>Еконт и Спиди</span>
+          </div>
+          <div className="site-service-item">
+            <strong>Помощ при избор</strong>
+            <a href="tel:+359884211761">0884 211 761</a>
+          </div>
+        </div>
+      </div>
       <header className="site-header sticky top-0 z-50 border-b border-white/10 py-4">
         <div className="site-header-inner mx-auto flex items-center justify-between gap-4">
           <Link
