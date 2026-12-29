@@ -97,8 +97,8 @@ export function storeStructuredData() {
     hasMerchantReturnPolicy: merchantReturnPolicy(),
     hasShippingService: merchantShippingService(),
     openingHoursSpecification: [
-      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map(day => "https://schema.org/" + day), opens: "10:00", closes: "18:00" },
-      { "@type": "OpeningHoursSpecification", dayOfWeek: "https://schema.org/Saturday", opens: "10:00", closes: "13:00" },
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map(day => "https://schema.org/" + day), opens: "10:30", closes: "18:00" },
+      { "@type": "OpeningHoursSpecification", dayOfWeek: "https://schema.org/Saturday", opens: "10:30", closes: "13:00" },
     ],
   };
 }

@@ -654,12 +654,12 @@ export default function ProductCatalog({ products }: ProductCatalogProps) {
                   <div className="mt-4 grid gap-3 text-sm">
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-slate-400">Понеделник – Петък</span>
-                      <span className="font-bold text-white">10:00 – 18:00</span>
+                      <span className="font-bold text-white">10:30 – 18:00</span>
                     </div>
 
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-slate-400">Събота</span>
-                      <span className="font-bold text-white">10:00 – 13:00</span>
+                      <span className="font-bold text-white">10:30 – 13:00</span>
                     </div>
 
                     <div className="flex items-center justify-between gap-4">

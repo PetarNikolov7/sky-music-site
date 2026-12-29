@@ -182,8 +182,8 @@ export default function DeliveryPaymentPage() {
             </p>
 
             <div className="mt-5 grid gap-1 text-slate-600">
-              <p>Понеделник – Петък: 10:00 – 18:00</p>
-              <p>Събота: 10:00 – 13:00</p>
+              <p>Понеделник – Петък: 10:30 – 18:00</p>
+              <p>Събота: 10:30 – 13:00</p>
               <p>Неделя: Почивен ден</p>
             </div>
           </div>

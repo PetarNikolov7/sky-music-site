@@ -32,8 +32,8 @@ export default function BurgasStorePage() {
         <div className="rounded-xl border border-white/15 bg-white/5 p-5">
           <h2 className="text-xl font-semibold">Адрес и работно време</h2>
           <p className="mt-3 font-semibold">ул. Георги Баев 23, Бургас</p>
-          <p className="mt-3 text-slate-300">Понеделник – петък: 10:00 – 18:00</p>
-          <p className="text-slate-300">Събота: 10:00 – 13:00</p>
+          <p className="mt-3 text-slate-300">Понеделник – петък: 10:30 – 18:00</p>
+          <p className="text-slate-300">Събота: 10:30 – 13:00</p>
           <p className="text-slate-300">Неделя: почивен ден</p>
           <div className="mt-4 flex flex-col gap-2"><a className="font-bold text-white" href={"tel:"+STORE_PHONE}>0884 211 761</a><a className="break-all text-slate-300" href={"mailto:"+STORE_EMAIL}>{STORE_EMAIL}</a></div>
         </div>
