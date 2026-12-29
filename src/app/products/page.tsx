@@ -4,7 +4,8 @@ import { absoluteUrl, catalogUrl } from "@/lib/seo/site";
 import { indexCatalogProduct } from "@/lib/catalog/catalogSearch";
 import { getPublishedCatalogData } from "@/lib/catalog/supabaseCatalog";
 
-export const dynamic = "force-dynamic";
+// Render per request while allowing the explicit public data cache.
+export const revalidate = 0;
 
 type Query = Record<string, string | string[] | undefined>;
 

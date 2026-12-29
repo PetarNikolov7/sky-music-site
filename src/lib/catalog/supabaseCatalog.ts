@@ -1,4 +1,7 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { createClient as createAnonymousClient } from "@supabase/supabase-js";
+import { PUBLIC_CATALOG_CACHE_TAG } from "./cachePolicy";
 import { createClient } from "@/lib/supabase/server";
 import { complementaryRules, selectComplementaryProducts } from "./complementaryProducts";
 
@@ -270,8 +273,13 @@ function normalizeProduct(product: RawProduct): CatalogProduct {
   };
 }
 
-export const getPublishedCatalogData = cache(async (mode: "full" | "listing" | "home" = "full"): Promise<PublishedCatalogData> => {
-  const supabase = await createClient();
+async function loadPublishedCatalogData(mode: "full" | "listing" | "home"): Promise<PublishedCatalogData> {
+  // Public storefront cache must never read authenticated cookies or service-role data.
+  const supabase = mode === "full" ? await createClient() : createAnonymousClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
+  );
   const productsQuery = supabase.from("products")
     .select(mode === "home" ? homeProductSelect : productSelect)
     .eq("is_published", true)
@@ -358,7 +366,19 @@ export const getPublishedCatalogData = cache(async (mode: "full" | "listing" | "
     brands: rawBrands.map((brand) => brand.name),
     products,
   };
-});
+}
+
+// Cache only anonymous published storefront snapshots; admin preview stays fresh.
+// Failed queries throw rather than replacing the cache with an empty catalogue.
+const cachedPublicCatalog = unstable_cache(
+  async (mode: "home" | "listing") => loadPublishedCatalogData(mode),
+  ["published-storefront-v1"],
+  { revalidate: 60, tags: [PUBLIC_CATALOG_CACHE_TAG] },
+);
+
+export const getPublishedCatalogData = cache(async (mode: "full" | "listing" | "home" = "full") =>
+  mode === "full" ? loadPublishedCatalogData(mode) : cachedPublicCatalog(mode),
+);
 
 // Metadata and the product page share one query in the same request; no stale cross-request cache.
 export const getPublishedProductBySlug = cache(async (slug: string) => {

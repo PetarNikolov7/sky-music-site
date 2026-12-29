@@ -41,10 +41,10 @@ export default function Storefront({products,campaigns,categories,brands,searchP
       <CatalogQuickSearch products={searchProducts} className="store-search" inputId="store-query"/>
       <nav className="store-departments" aria-label="Категории">
         {departments.map(([name])=><div key={name} className="store-department">
-          <Link href={categoryLink(name)}>{name}</Link>
+          <Link prefetch={false} href={categoryLink(name)}>{name}</Link>
           {!!categories.find(c=>c.name===name)?.subcategories.length && <div className="store-submenu">
-            <Link href={categoryLink(name)}>Всички в {name}</Link>
-            {categories.find(c=>c.name===name)?.subcategories.map(sub=><Link key={sub} href={categoryLink(name,sub)}>{sub}</Link>)}
+            <Link prefetch={false} href={categoryLink(name)}>Всички в {name}</Link>
+            {categories.find(c=>c.name===name)?.subcategories.map(sub=><Link key={sub} prefetch={false} href={categoryLink(name,sub)}>{sub}</Link>)}
           </div>}
         </div>)}
       </nav>
@@ -54,7 +54,7 @@ export default function Storefront({products,campaigns,categories,brands,searchP
         <Image src={"/redesign/"+slide.image} fill sizes="100vw" alt="" preload={i===0} fetchPriority={i===0?undefined:"low"} className="store-hero-image"/>
         <div className="store-slide-copy">
           {i===0?<h1>{slide.title}</h1>:<h2>{slide.title}</h2>}
-          <Link href={categoryLink(slide.category)}>{slide.link} <span aria-hidden>→</span></Link>
+          <Link prefetch={false} href={categoryLink(slide.category)}>{slide.link} <span aria-hidden>→</span></Link>
         </div>
       </div>)}
       <div className="store-slide-controls">
@@ -65,10 +65,10 @@ export default function Storefront({products,campaigns,categories,brands,searchP
     <BrandMarquee brands={brands}/>
     <div className="store-shell">
       <section className="store-categories" aria-label="Разгледай категории">
-        {departments.map(([name,file])=><Link key={name} href={categoryLink(name)}><Image src={"/categories/"+file+".webp"} alt="" width={300} height={180}/><span>{name}</span></Link>)}
+        {departments.map(([name,file])=><Link key={name} prefetch={false} href={categoryLink(name)}><Image src={"/categories/"+file+".webp"} alt="" width={300} height={180}/><span>{name}</span></Link>)}
       </section>
       <section className="store-selection">
-        <div className="store-heading"><h2>Избрани продукти</h2><Link href="/products">Целият каталог →</Link></div>
+        <div className="store-heading"><h2>Избрани продукти</h2><Link href="/products" prefetch={false}>Целият каталог →</Link></div>
         {featured.length?<div className="store-grid">
           {featured.map(p=><Link key={p.id} href={"/products/"+encodeURIComponent(p.id)} prefetch={false} className="store-product">
             <div className="store-product-image">{p.image?<Image src={p.image} alt={p.name} fill sizes="(max-width: 680px) 46vw, (max-width: 1000px) 33vw, 24vw"/>:<span>SKY MUSIC BG</span>}</div>

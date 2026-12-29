@@ -39,6 +39,7 @@ export default function BrandGrid({ brands }: { brands: string[] }) {
           return (
             <Link
               key={brand}
+              prefetch={false}
               href={"/products?brand=" + encodeURIComponent(brand)}
               className="store-brand-tile"
               aria-label={`Продукти от ${brand}`}

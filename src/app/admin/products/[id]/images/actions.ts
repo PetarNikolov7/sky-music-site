@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
+import { PUBLIC_CATALOG_CACHE_TAG } from "@/lib/catalog/cachePolicy";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
 
 const bucketName = "product-images";
@@ -19,6 +21,7 @@ function redirectWithError(productId: string, message: string): never {
 }
 
 function redirectWithSuccess(productId: string, key: string): never {
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products/${productId}/images?${key}=1`);
 }
 

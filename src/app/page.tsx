@@ -7,7 +7,8 @@ import { selectFeaturedProducts } from "@/lib/catalog/featuredProducts";
 import { searchProductSummary } from "@/lib/catalog/searchSuggestions";
 import { selectCampaignProducts } from "@/lib/catalog/campaignProducts";
 
-export const dynamic = "force-dynamic";
+// Render per request while allowing the explicit public data cache.
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: { absolute: "Музикален магазин Бургас – SKY MUSIC BG | Музикални инструменти" },

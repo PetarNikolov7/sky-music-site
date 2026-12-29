@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
+import { PUBLIC_CATALOG_CACHE_TAG } from "@/lib/catalog/cachePolicy";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
 
 function redirectWithError(productId: string, message: string): never {
@@ -152,6 +154,7 @@ export async function replaceProductSpecsFromText(formData: FormData) {
     }
   }
 
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products/${productId}/specs?bulkUpdated=${specs.length}`);
 }
 
@@ -188,6 +191,7 @@ export async function createProductSpec(formData: FormData) {
     redirectWithError(productId, "Характеристиката не можа да бъде добавена.");
   }
 
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products/${productId}/specs?created=1`);
 }
 
@@ -227,6 +231,7 @@ export async function updateProductSpec(formData: FormData) {
     redirectWithError(productId, "Характеристиката не можа да бъде обновена.");
   }
 
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products/${productId}/specs?updated=1`);
 }
 
@@ -268,5 +273,6 @@ export async function deleteProductSpec(formData: FormData) {
     redirectWithError(productId, "Характеристиката не можа да бъде изтрита.");
   }
 
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products/${productId}/specs?deleted=1`);
 }

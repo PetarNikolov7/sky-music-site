@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
+import { PUBLIC_CATALOG_CACHE_TAG } from "@/lib/catalog/cachePolicy";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
 
 function redirectWithError(path: string, message: string): never {
@@ -390,6 +392,7 @@ export async function createProduct(formData: FormData) {
     );
   }
 
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products?created=${encodeURIComponent(input.name)}`);
 }
 
@@ -501,6 +504,7 @@ export async function updateProduct(formData: FormData) {
     redirectWithError(errorPath, updateError.message || "Продуктът не можа да бъде обновен.");
   }
 
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products?updated=${encodeURIComponent(input.name)}`);
 }
 
@@ -558,6 +562,7 @@ export async function toggleProductPublished(formData: FormData) {
   }
 
   const key = nextPublished ? "published" : "hidden";
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products?${key}=${encodeURIComponent(product.name)}`);
 }
 
@@ -644,5 +649,6 @@ export async function deleteProduct(formData: FormData) {
     query.set("storageWarning", "1");
   }
 
+  updateTag(PUBLIC_CATALOG_CACHE_TAG);
   redirect(`/admin/products?${query.toString()}`);
 }
