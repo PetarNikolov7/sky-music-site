@@ -7,6 +7,7 @@ import AdminShell from "@/app/admin/components/AdminShell";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
 import { toggleProductPublished } from "./actions";
 import DeleteProductButton from "./DeleteProductButton";
+import QuickPriceEditor from "./QuickPriceEditor";
 
 export const metadata: Metadata = {
   title: "Admin продукти",
@@ -55,6 +56,8 @@ type AdminProductsPageProps = {
     imageUploaded?: string;
     imageDeleted?: string;
     error?: string;
+    priceUpdated?: string;
+    priceEdit?: string;
     q?: string; category?: string; brand?: string; status?: string; sort?: string; page?: string;
   }>;
 };
@@ -160,6 +163,7 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
   const notices = [
     params.created && "Създаден продукт: " + params.created,
     params.updated && "Обновен продукт: " + params.updated,
+    params.priceUpdated && "Цената е запазена: " + params.priceUpdated,
     params.published && "Публикуван продукт: " + params.published,
     params.hidden && "Скрит продукт: " + params.hidden,
     params.deleted && "Изтрит продукт: " + params.deleted,
@@ -200,7 +204,7 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
                 <div><Link href={base+"/edit"} prefetch={false} className="admin-product-name">{product.name}</Link>{product.is_featured && <span className="admin-featured"> ★</span>}<small>{product.sku || product.slug}</small><small>Редактиран: {formatDate(product.updated_at)}</small></div>
               </div>
               <div className="admin-product-meta"><strong>{getRelationName(product.brands)}</strong><small>{getRelationName(product.categories)} / {getRelationName(product.subcategories)}</small></div>
-              <strong className="admin-amount">{formatPrice(product.price_amount, product.currency)}</strong>
+              <QuickPriceEditor id={product.id} name={product.name} price={product.price_amount} currency={product.currency} version={product.updated_at} formattedPrice={formatPrice(product.price_amount,product.currency)} filters={filters} retry={params.priceEdit===product.id}/>
               <div className="admin-product-meta"><span className={"admin-pill "+(product.is_published?"is-live":"is-hidden")}>{product.is_published?"Публикуван":"Скрит"}</span><small>{getStockLabel(product.stock_status)}</small></div>
               <div className="admin-row-actions">
                 <Link href={base+"/edit"} prefetch={false} className="admin-btn primary">Редакция</Link>
