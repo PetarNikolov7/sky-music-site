@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import { redirect } from "next/navigation";
+import { PAGE_SIZE, parseProductFilters, productFilterHref, productSearchExpression } from "./listFilters";
 import AdminShell from "@/app/admin/components/AdminShell";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
 import { toggleProductPublished } from "./actions";
@@ -29,13 +32,11 @@ type AdminProductRow = {
   slug: string;
   sku: string | null;
   name: string;
-  short_description: string | null;
   price_amount: number | string | null;
   currency: string | null;
   stock_status: ProductStockStatus | null;
   is_published: boolean | null;
   is_featured: boolean | null;
-  created_at: string | null;
   updated_at: string | null;
   brands: RelationName;
   categories: RelationName;
@@ -54,6 +55,7 @@ type AdminProductsPageProps = {
     imageUploaded?: string;
     imageDeleted?: string;
     error?: string;
+    q?: string; category?: string; brand?: string; status?: string; sort?: string; page?: string;
   }>;
 };
 
@@ -95,22 +97,6 @@ function getStockLabel(status: ProductStockStatus | null) {
   return status ? stockStatusLabels[status] : "—";
 }
 
-function getStockClassName(status: ProductStockStatus | null) {
-  if (status === "available") {
-    return "bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/20";
-  }
-
-  if (status === "on_request") {
-    return "bg-amber-400/10 text-amber-300 ring-1 ring-amber-400/20";
-  }
-
-  if (status === "out_of_stock") {
-    return "bg-red-400/10 text-red-300 ring-1 ring-red-400/20";
-  }
-
-  return "bg-white/[0.06] text-slate-300 ring-1 ring-white/10";
-}
-
 function formatDate(value: string | null) {
   if (!value) {
     return "—";
@@ -138,367 +124,102 @@ function getPrimaryImage(images: ProductImageRow[] | null) {
   );
 }
 
-export default async function AdminProductsPage({
-  searchParams,
-}: AdminProductsPageProps) {
+export default async function AdminProductsPage({ searchParams }: AdminProductsPageProps) {
   const params = await searchParams;
   const { supabase, user, adminProfile } = await requireAdmin();
+  const filters = parseProductFilters(params);
+  const offset = (filters.page - 1) * PAGE_SIZE;
+  let query = supabase.from("products").select(
+    "id,slug,sku,name,price_amount,currency,stock_status,is_published,is_featured,updated_at,brands(name),categories(name),subcategories(name),product_images(storage_path,alt_text,is_primary,sort_order)",
+    { count: "exact" },
+  );
+  if (filters.search) query = query.or(productSearchExpression(filters.search));
+  if (filters.category) query = query.eq("category_id", filters.category);
+  if (filters.brand) query = query.eq("brand_id", filters.brand);
+  if (filters.status === "published" || filters.status === "hidden") query = query.eq("is_published", filters.status === "published");
+  else if (filters.status === "featured") query = query.eq("is_featured", true);
+  else if (filters.status !== "all") query = query.eq("stock_status", filters.status);
+  if (filters.sort === "name") query = query.order("name", { ascending: true });
+  else if (filters.sort === "price-low" || filters.sort === "price-high") query = query.order("price_amount", { ascending: filters.sort === "price-low", nullsFirst: false });
+  else query = query.order("updated_at", { ascending: false });
+  query = query.order("id", { ascending: true })
+    .order("is_primary", { referencedTable: "product_images", ascending: false })
+    .order("sort_order", { referencedTable: "product_images", ascending: true })
+    .limit(1, { referencedTable: "product_images" })
+    .range(offset, offset + PAGE_SIZE - 1);
 
-  const { data, error } = await supabase
-    .from("products")
-    .select(
-      `
-        id,
-        slug,
-        sku,
-        name,
-        short_description,
-        price_amount,
-        currency,
-        stock_status,
-        is_published,
-        is_featured,
-        created_at,
-        updated_at,
-        brands(name),
-        categories(name),
-        subcategories(name),
-        product_images(storage_path, alt_text, is_primary, sort_order)
-      `,
-    )
-    .order("updated_at", { ascending: false });
-
-  const products = (data ?? []) as unknown as AdminProductRow[];
-
+  const [results, categories, brands] = await Promise.all([
+    query,
+    supabase.from("categories").select("id,name").order("name"),
+    supabase.from("brands").select("id,name").order("name"),
+  ]);
+  const products = (results.data ?? []) as unknown as AdminProductRow[];
+  const count = results.count;
+  const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
+  if (!results.error && count !== null && filters.page > pages) redirect(productFilterHref(filters,pages));
+  const notices = [
+    params.created && "Създаден продукт: " + params.created,
+    params.updated && "Обновен продукт: " + params.updated,
+    params.published && "Публикуван продукт: " + params.published,
+    params.hidden && "Скрит продукт: " + params.hidden,
+    params.deleted && "Изтрит продукт: " + params.deleted,
+    params.imageUploaded && "Снимката е качена.",
+    params.imageDeleted && "Снимката е премахната.",
+  ].filter(Boolean);
   return (
-    <AdminShell
-      activePage="products"
-      title="Продукти"
-      description="Управление на продуктите в базата данни."
-      userEmail={user.email}
-      displayName={adminProfile.displayName}
-    >
-      <div className="flex flex-col justify-between gap-5 rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/30 to-black p-7 md:flex-row md:items-end md:p-9">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-            Admin Product Workflow v1.0g
-          </p>
-
-          <h2 className="mt-4 text-4xl font-black leading-tight">
-            Продуктов каталог
-          </h2>
-
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">
-            Продуктите могат да се създават, редактират, публикуват,
-            скриват и проверяват с readiness checklist преди публично
-            показване.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row md:items-center">
-          <Link
-            href="/admin/products/readiness"
-            className="rounded-full border border-sky-400/25 bg-sky-400/10 px-6 py-4 text-center text-sm font-black text-sky-100 transition hover:bg-sky-400/20"
-          >
-            Проверка готовност
-          </Link>
-
-          <Link
-            href="/admin/products/new"
-            className="rounded-full bg-gradient-to-r from-sky-400 to-blue-700 px-6 py-4 text-center text-sm font-black text-white shadow-xl shadow-blue-950/30 transition hover:brightness-110"
-          >
-            Добави продукт
-          </Link>
-        </div>
+    <AdminShell activePage="products" title="Продукти" description="Управлявай каталога, цените и снимките." userEmail={user.email} displayName={adminProfile.displayName}>
+      <div className="admin-workbar">
+        <div><h2>Продуктов каталог</h2><p>{count === null ? "Броят не е наличен" : count.toLocaleString("bg-BG") + " резултата"}</p></div>
+        <div className="admin-actions"><Link href="/admin/products/readiness" className="admin-btn">Проверка на каталога</Link><Link href="/admin/products/new" className="admin-btn primary">+ Добави продукт</Link></div>
       </div>
-
-      {params.created && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Продуктът „{params.created}“ беше създаден успешно.
-        </div>
-      )}
-
-      {params.updated && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Продуктът „{params.updated}“ беше обновен успешно.
-        </div>
-      )}
-
-      {params.published && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Продуктът „{params.published}“ беше публикуван.
-        </div>
-      )}
-
-      {params.hidden && (
-        <div className="mt-6 rounded-2xl border border-sky-400/25 bg-sky-400/[0.08] p-5 text-sm font-bold leading-7 text-sky-100">
-          Продуктът „{params.hidden}“ беше скрит.
-        </div>
-      )}
-
-      {params.deleted && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Продуктът „{params.deleted}“ беше изтрит успешно.
-          {params.storageWarning && (
-            <span className="mt-2 block text-amber-200">
-              Продуктът е премахнат, но част от файловете в Storage не можаха
-              да бъдат изчистени автоматично.
-            </span>
-          )}
-        </div>
-      )}
-
-      {params.imageUploaded && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Снимката беше качена успешно.
-        </div>
-      )}
-
-      {params.imageDeleted && (
-        <div className="mt-6 rounded-2xl border border-sky-400/25 bg-sky-400/[0.08] p-5 text-sm font-bold leading-7 text-sky-100">
-          Снимката беше премахната успешно.
-        </div>
-      )}
-
-      {params.error && (
-        <div className="mt-6 rounded-2xl border border-red-400/25 bg-red-400/[0.08] p-5 text-sm font-bold leading-7 text-red-200">
-          {params.error}
-        </div>
-      )}
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">
-            Общо продукти
-          </p>
-
-          <p className="mt-4 text-3xl font-black">{products.length}</p>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">
-            Публикувани
-          </p>
-
-          <p className="mt-4 text-3xl font-black">
-            {products.filter((product) => product.is_published).length}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">
-            Със снимки
-          </p>
-
-          <p className="mt-4 text-3xl font-black">
-            {products.filter((product) => product.product_images?.length).length}
-          </p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="mt-8 rounded-2xl border border-red-400/25 bg-red-400/[0.08] p-5 text-sm leading-7 text-red-200">
-          <p className="font-black">Грешка при зареждане на продуктите.</p>
-          <p className="mt-2">{error.message}</p>
-        </div>
-      )}
-
-      {!error && products.length === 0 && (
-        <section className="mt-8 rounded-[2rem] border border-dashed border-white/15 bg-white/[0.03] p-8 text-center md:p-12">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-400/10 text-3xl ring-1 ring-sky-400/20">
-            🎸
-          </div>
-
-          <h3 className="mt-6 text-3xl font-black">
-            Все още няма продукти в базата.
-          </h3>
-
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-400">
-            Формата за добавяне е активна. След създаване на продукт ще можете
-            да качвате снимки към него.
-          </p>
-
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              href="/admin/products/new"
-              className="inline-flex rounded-full bg-white px-6 py-3 text-sm font-black text-black transition hover:bg-slate-200"
-            >
-              Добави първия продукт
-            </Link>
-
-            <Link
-              href="/admin/products/readiness"
-              className="inline-flex rounded-full border border-sky-400/25 bg-sky-400/10 px-6 py-3 text-sm font-black text-sky-100 transition hover:bg-sky-400/20"
-            >
-              Проверка готовност
-            </Link>
-          </div>
-        </section>
-      )}
-
-      {!error && products.length > 0 && (
-        <section className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04]">
-          <div className="hidden grid-cols-[0.5fr_1.1fr_0.72fr_0.65fr_0.56fr_0.72fr] gap-5 border-b border-white/10 bg-white/[0.03] px-6 py-4 text-xs font-black uppercase tracking-[0.2em] text-slate-500 lg:grid">
-            <p>Снимка</p>
-            <p>Продукт</p>
-            <p>Категория</p>
-            <p>Марка</p>
-            <p>Цена</p>
-            <p>Статус</p>
-          </div>
-
-          <div className="divide-y divide-white/10">
-            {products.map((product) => {
-              const primaryImage = getPrimaryImage(product.product_images);
-              const imageUrl = primaryImage?.storage_path
-                ? supabase.storage
-                    .from("product-images")
-                    .getPublicUrl(primaryImage.storage_path).data.publicUrl
-                : null;
-
-              return (
-                <article
-                  key={product.id}
-                  className="grid gap-5 px-5 py-5 lg:grid-cols-[0.5fr_1.1fr_0.72fr_0.65fr_0.56fr_0.72fr] lg:items-center lg:px-6"
-                >
-                  <div>
-                    {imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={imageUrl}
-                        alt={primaryImage?.alt_text || product.name}
-                        className="h-20 w-20 rounded-2xl border border-white/10 bg-white object-contain p-2"
-                      />
-                    ) : (
-                      <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-2xl text-slate-500">
-                        ♫
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-black text-white">
-                        {product.name}
-                      </h3>
-
-                      {!product.is_published && (
-                        <span className="rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-400">
-                          Скрит
-                        </span>
-                      )}
-
-                      {product.is_featured && (
-                        <span className="rounded-full bg-sky-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-sky-200 ring-1 ring-sky-400/20">
-                          Избран
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-2 text-sm text-slate-500">
-                      slug: {product.slug}
-                    </p>
-
-                    {product.short_description && (
-                      <p className="mt-3 text-sm leading-6 text-slate-400">
-                        {product.short_description}
-                      </p>
-                    )}
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Link
-                        href={`/admin/products/${product.id}/edit`}
-                        className="rounded-full bg-sky-400 px-4 py-2 text-xs font-black text-black transition hover:bg-sky-300"
-                      >
-                        Редакция
-                      </Link>
-
-                      <Link
-                        href={`/admin/products/${product.id}/images`}
-                        className="rounded-full bg-white px-4 py-2 text-xs font-black text-black transition hover:bg-slate-200"
-                      >
-                        Снимки
-                      </Link>
-
-                      <Link
-                        href={`/admin/products/${product.id}/specs`}
-                        className="rounded-full border border-sky-400/25 bg-sky-400/10 px-4 py-2 text-xs font-black text-sky-100 transition hover:bg-sky-400/20"
-                      >
-                        Характеристики
-                      </Link>
-
-                      <Link
-                        href={`/admin/products/${product.id}/next`}
-                        className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-4 py-2 text-xs font-black text-emerald-100 transition hover:bg-emerald-400/20"
-                      >
-                        Следващи стъпки
-                      </Link>
-
-                      <Link
-                        href={`/admin/products/${product.id}/preview`}
-                        className="rounded-full border border-violet-400/25 bg-violet-400/10 px-4 py-2 text-xs font-black text-violet-100 transition hover:bg-violet-400/20"
-                      >
-                        Admin preview
-                      </Link>
-
-                      <form action={toggleProductPublished}>
-                        <input type="hidden" name="product_id" value={product.id} />
-                        <input
-                          type="hidden"
-                          name="next_published"
-                          value={product.is_published ? "false" : "true"}
-                        />
-                        <button
-                          type="submit"
-                          className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-black text-white transition hover:bg-white/[0.09]"
-                        >
-                          {product.is_published ? "Скрий" : "Публикувай"}
-                        </button>
-                      </form>
-
-                      {!product.is_published && (
-                        <DeleteProductButton
-                          productId={product.id}
-                          productName={product.name}
-                        />
-                      )}
-                    </div>
-
-                    <p className="mt-3 text-xs text-slate-600">
-                      Обновен: {formatDate(product.updated_at)}
-                    </p>
-                  </div>
-
-                  <div className="text-sm text-slate-300">
-                    <p className="font-bold text-white">
-                      {getRelationName(product.categories)}
-                    </p>
-                    <p className="mt-1 text-slate-500">
-                      {getRelationName(product.subcategories)}
-                    </p>
-                  </div>
-
-                  <div className="text-sm font-bold text-slate-300">
-                    {getRelationName(product.brands)}
-                  </div>
-
-                  <div className="text-sm font-black text-white">
-                    {formatPrice(product.price_amount, product.currency)}
-                  </div>
-
-                  <div>
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] ${getStockClassName(
-                        product.stock_status,
-                      )}`}
-                    >
-                      {getStockLabel(product.stock_status)}
-                    </span>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+      {notices.map((notice,i) => <p role="status" key={i} className="admin-notice">{notice}</p>)}
+      {params.storageWarning && <p role="alert" className="admin-warning">Част от файловете в Storage не бяха премахнати автоматично.</p>}
+      {params.error && <p role="alert" className="admin-warning">{params.error}</p>}
+      {(categories.error || brands.error) && <p role="alert" className="admin-warning">Не всички филтри са заредени. Опитай да опресниш страницата.</p>}
+      <form method="get" action="/admin/products" className="admin-filter-panel">
+        <label className="admin-search-field">Търсене<input type="search" name="q" defaultValue={filters.q} maxLength={120} placeholder="Име, модел или SKU" /></label>
+        <label>Категория<select name="category" defaultValue={filters.category}><option value="">Всички</option>{(categories.data ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>Марка<select name="brand" defaultValue={filters.brand}><option value="">Всички</option>{(brands.data ?? []).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        <label>Статус<select name="status" defaultValue={filters.status}><option value="all">Всички</option><option value="published">Публикувани</option><option value="hidden">Скрити</option><option value="featured">Избрани</option><option value="available">Налични</option><option value="on_request">По заявка</option><option value="out_of_stock">Изчерпани</option></select></label>
+        <label>Подреждане<select name="sort" defaultValue={filters.sort}><option value="recent">Последно редактирани</option><option value="name">Име А–Я</option><option value="price-low">Цена възходящо</option><option value="price-high">Цена низходящо</option></select></label>
+        <div className="admin-actions"><button type="submit" className="admin-btn primary">Търси</button><Link href="/admin/products" className="admin-btn">Изчисти</Link></div>
+      </form>
+      {results.error ? <p role="alert" className="admin-warning">Продуктите не можаха да се заредят. Опитай отново.</p> : products.length === 0 ? <section className="admin-empty"><h3>Няма намерени продукти</h3><p>Промени търсенето или премахни филтрите.</p><Link className="admin-btn" href="/admin/products">Всички продукти</Link></section> : (
+        <section className="admin-list" aria-label="Продуктов списък">
+          <div className="admin-list-caption"><span>{offset+1}–{offset+products.length}{count !== null && " от " + count.toLocaleString("bg-BG")}</span><span>Страница {filters.page} от {pages}</span></div>
+          <div className="admin-product-grid admin-product-heading"><span>Продукт</span><span>Категория / марка</span><span>Цена</span><span>Статус</span><span>Действия</span></div>
+          {products.map(product => {
+            const image = getPrimaryImage(product.product_images);
+            const imageUrl = image?.storage_path ? supabase.storage.from("product-images").getPublicUrl(image.storage_path).data.publicUrl : null;
+            const base = "/admin/products/" + product.id;
+            return <article className="admin-product-grid" key={product.id}>
+              <div className="admin-product-identity">
+                <Link href={base+"/edit"} prefetch={false} aria-label={"Редакция на "+product.name} className="admin-thumbnail">
+                  {imageUrl ? <Image unoptimized src={imageUrl} alt={image?.alt_text || product.name} loading="lazy" decoding="async" width={64} height={64}/> : <span>Без снимка</span>}
+                </Link>
+                <div><Link href={base+"/edit"} prefetch={false} className="admin-product-name">{product.name}</Link>{product.is_featured && <span className="admin-featured"> ★</span>}<small>{product.sku || product.slug}</small><small>Редактиран: {formatDate(product.updated_at)}</small></div>
+              </div>
+              <div className="admin-product-meta"><strong>{getRelationName(product.brands)}</strong><small>{getRelationName(product.categories)} / {getRelationName(product.subcategories)}</small></div>
+              <strong className="admin-amount">{formatPrice(product.price_amount, product.currency)}</strong>
+              <div className="admin-product-meta"><span className={"admin-pill "+(product.is_published?"is-live":"is-hidden")}>{product.is_published?"Публикуван":"Скрит"}</span><small>{getStockLabel(product.stock_status)}</small></div>
+              <div className="admin-row-actions">
+                <Link href={base+"/edit"} prefetch={false} className="admin-btn primary">Редакция</Link>
+                <Link href={base+"/images"} prefetch={false} className="admin-btn">Снимки</Link>
+                <Link href={base+"/specs"} prefetch={false} className="admin-btn">Характеристики</Link>
+                <details className="admin-more"><summary>Още</summary><div>
+                  <Link prefetch={false} href={base+"/preview"} className="admin-btn">Преглед</Link>
+                  <Link prefetch={false} href={base+"/next"} className="admin-btn">Готовност</Link>
+                  <form action={toggleProductPublished}><input type="hidden" name="product_id" value={product.id}/><input type="hidden" name="next_published" value={product.is_published?"false":"true"}/><button type="submit" className="admin-btn">{product.is_published?"Скрий":"Публикувай"}</button></form>
+                  {!product.is_published && <DeleteProductButton productId={product.id} productName={product.name}/>}
+                </div></details>
+              </div>
+            </article>;
+          })}
+          <nav className="admin-pagination" aria-label="Страници на продуктите">
+            {filters.page>1?<Link prefetch={false} className="admin-btn" href={productFilterHref(filters,filters.page-1)}>← Предишна</Link>:<span className="admin-btn disabled">← Предишна</span>}
+            <span>{filters.page} / {pages}</span>
+            {filters.page<pages?<Link prefetch={false} className="admin-btn" href={productFilterHref(filters,filters.page+1)}>Следваща →</Link>:<span className="admin-btn disabled">Следваща →</span>}
+          </nav>
         </section>
       )}
     </AdminShell>
