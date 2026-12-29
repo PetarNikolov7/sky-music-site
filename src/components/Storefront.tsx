@@ -65,7 +65,7 @@ export default function Storefront({products,campaigns,categories,brands,searchP
     <BrandMarquee brands={brands}/>
     <div className="store-shell">
       <section className="store-categories" aria-label="Разгледай категории">
-        {departments.map(([name,file])=><Link key={name} prefetch={false} href={categoryLink(name)}><Image src={"/categories/"+file+".webp"} alt="" width={300} height={180}/><span>{name}</span></Link>)}
+        {departments.map(([name,file])=><Link key={name} prefetch={false} href={categoryLink(name)}><Image src={"/categories/"+file+".webp"} alt="" width={300} height={180} loading="eager"/><span>{name}</span></Link>)}
       </section>
       <section className="store-selection">
         <div className="store-heading"><h2>Избрани продукти</h2><Link href="/products" prefetch={false}>Целият каталог →</Link></div>
