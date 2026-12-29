@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import JsonLd from "@/components/JsonLd";
-import { absoluteUrl, catalogUrl, productUrl, conciseText, displayedOffer, breadcrumbStructuredData, STORE_ID } from "@/lib/seo/site";
+import { absoluteUrl, catalogUrl, productUrl, conciseText, displayedOffer, breadcrumbStructuredData, googleProductCategory, STORE_ID } from "@/lib/seo/site";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ChatInquiryButton from "@/components/ChatInquiryButton";
 import SiteHeader from "@/components/SiteHeader";
@@ -91,6 +91,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     ...(product.category && product.subcategory ? [{ name: product.subcategory, url: catalogUrl(product.category, product.subcategory) }] : []),
     { name: product.name, url },
   ];
+  const googleCategory = googleProductCategory(product.category, product.subcategory);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -100,7 +101,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     ...(product.description ? { description: product.description } : {}),
     ...(images.length ? { image: images } : {}),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
-    ...(product.category ? { category: product.subcategory || product.category } : {}),
+    ...(googleCategory ? { category: googleCategory } : {}),
     ...(offer ? { offers: { "@type": "Offer", ...offer, url, seller: { "@type": "Store", "@id": STORE_ID, name: "SKY MUSIC BG" } } } : {}),
     // Availability is deliberately not marked up: the partner confirms it per order.
   };
