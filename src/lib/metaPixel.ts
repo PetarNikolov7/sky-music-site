@@ -20,7 +20,8 @@ let initialized = false;
 let ready = false;
 let enabled = false;
 let lastPage = "";
-let pendingLead = false;
+export type PublicProduct = { name: string; slug: string };
+let pendingLead: { number: number; search: string; product?: PublicProduct | null } | null = null;
 const leads = new Set<number>();
 
 export function getMarketingConsent(): Consent {
@@ -40,7 +41,7 @@ export function stopMeta(clearCookies = false) {
   if (typeof window === "undefined") return;
   const w = pixelWindow();
   lastPage = "";
-  pendingLead = false;
+  pendingLead = null;
   try {
     if (initialized && !ready) {
       // Cancel queued setup/events if consent changes while the library downloads.
@@ -96,7 +97,8 @@ export function subscribeMarketingConsent(callback: () => void) {
 
 // Meta automatically receives the document URL/referrer. Strictly skip arbitrary query
 // strings, fragments, internal/admin routes and untrusted referrers.
-// Only a normal Meta click identifier can pass through; no search keywords/form values.
+// Normal Meta click identifiers and server-verified public product URLs can pass;
+// no search keywords, arbitrary query values or customer form data.
 export function metaPath(path: string): string | null {
   if (path === "/" || path === "/products" || path === "/request" || path === "/muzikalen-magazin-burgas") return path;
   return /^\/products\/[a-zA-Z0-9_-]{1,160}$/.test(path) && !/^\/products\/\d{7,}$/.test(path) ? path : null;
@@ -105,11 +107,24 @@ function safeQuery(search: string) {
   const values = [...new URLSearchParams(search)];
   return values.length === 0 || (values.length === 1 && values[0][0] === "fbclid" && /^[A-Za-z0-9_-]{1,250}$/.test(values[0][1]));
 }
-function allowedPath() {
+// A product-prefilled request URL is safe only AFTER a successful saved order
+// resolves its published product on the server. Never trust raw form/URL values.
+export function verifiedRequestQuery(search: string, product?: PublicProduct | null) {
+  if (!product || typeof product.name !== "string" || typeof product.slug !== "string" || !product.name ||
+      !/^[-a-zA-Z0-9_]{1,160}$/.test(product.slug)) return false;
+  const params = new URLSearchParams(search);
+  const click = params.getAll("fbclid");
+  return [...params.keys()].every(k => ["product", "productSlug", "fbclid"].includes(k)) &&
+    params.getAll("product").length === 1 && params.get("product") === product.name &&
+    params.getAll("productSlug").length === 1 && params.get("productSlug") === product.slug &&
+    (click.length === 0 || (click.length === 1 && /^[-a-zA-Z0-9_]{1,250}$/.test(click[0])));
+}
+function allowedPath(product?: PublicProduct | null) {
   if (getMarketingConsent() !== "granted" ||
     !["skymusic.bg", "www.skymusic.bg"].includes(window.location.hostname)) return null;
   const result = metaPath(window.location.pathname);
-  if (!result || !safeQuery(window.location.search) || window.location.hash) return null;
+  if (!result || window.location.hash || (!safeQuery(window.location.search) &&
+    !(result === "/request" && verifiedRequestQuery(window.location.search, product)))) return null;
   try {
     if (document.referrer) {
       const ref = new URL(document.referrer);
@@ -121,10 +136,10 @@ function allowedPath() {
 }
 
 function trackCurrent() {
-  const path = allowedPath();
+  const path = allowedPath(pendingLead?.product);
   const w = pixelWindow();
   if (!path || !ready || !enabled || !w.fbq) return;
-  if (lastPage !== path) {
+  if (safeQuery(window.location.search) && lastPage !== path) {
     w.fbq("trackSingle", PIXEL_ID, "PageView");
     if (path.startsWith("/products/")) {
       w.fbq("trackSingle", PIXEL_ID, "ViewContent", { content_type: "product", content_ids: [path.slice("/products/".length)] });
@@ -132,14 +147,19 @@ function trackCurrent() {
     lastPage = path;
   }
   if (pendingLead && path === "/request") {
-    pendingLead = false;
+    const number = pendingLead.number;
+    pendingLead = null;
+    if (leads.has(number)) return;
     w.fbq("trackSingle", PIXEL_ID, "Lead");
+    if (leads.size >= 100) leads.clear();
+    leads.add(number);
   }
 }
 
 export function trackMetaPage(pathname: string) {
   try {
-    const path = allowedPath();
+    if (pendingLead && (window.location.pathname !== "/request" || pendingLead.search !== window.location.search)) pendingLead = null;
+    const path = allowedPath(pendingLead?.product);
     if (!path || path !== pathname) { stopMeta(getMarketingConsent() !== "granted"); return; }
     const w = pixelWindow();
     if (!initialized) {
@@ -161,7 +181,9 @@ export function trackMetaPage(pathname: string) {
       script.src = "https://connect.facebook.net/en_US/fbevents.js";
       script.referrerPolicy = "no-referrer";
       script.onload = () => {
-        if (w.fbq !== fbq || !initialized || !allowedPath()) { stopMeta(getMarketingConsent() !== "granted"); return; }
+        if (w.fbq !== fbq) return;
+        if (pendingLead && (window.location.pathname !== "/request" || pendingLead.search !== window.location.search)) pendingLead = null;
+        if (!initialized || !allowedPath(pendingLead?.product)) { stopMeta(getMarketingConsent() !== "granted"); return; }
         ready = true;
         fbq("set", "autoConfig", false, PIXEL_ID);
         fbq("consent", "grant");
@@ -180,15 +202,12 @@ export function trackMetaPage(pathname: string) {
   } catch { stopMeta(); }
 }
 
-export function trackMetaLead(orderNumber: unknown) {
+export function trackMetaLead(orderNumber: unknown, product?: PublicProduct | null) {
   try {
     const n = typeof orderNumber === "string" || typeof orderNumber === "number" ? Number(orderNumber) : NaN;
-    if (!Number.isSafeInteger(n) || n <= 0 || leads.has(n) || allowedPath() !== "/request") return;
+    if (!Number.isSafeInteger(n) || n <= 0 || leads.has(n) || pendingLead?.number === n || allowedPath(product) !== "/request") return;
+    pendingLead = { number: n, search: window.location.search, product };
     trackMetaPage("/request");
-    if (!initialized) return;
-    if (leads.size >= 100) leads.clear();
-    leads.add(n);
-    pendingLead = true;
-    trackCurrent();
+    if (!initialized) pendingLead = null;
   } catch { /* never affect a completed order */ }
 }
