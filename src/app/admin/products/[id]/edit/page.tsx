@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminShell from "@/app/admin/components/AdminShell";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
+import ProductWorkspaceNav from "../../ProductWorkspaceNav";
 import ProductForm, { type ProductFormInitialValues } from "../../ProductForm";
 
 type AdminEditProductPageProps = {
@@ -173,54 +173,10 @@ export default async function AdminEditProductPage({
       userEmail={user.email}
       displayName={adminProfile.displayName}
     >
-      <div className="mb-8 flex flex-col justify-between gap-5 rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/30 to-black p-7 md:flex-row md:items-end md:p-9">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-            Admin Product Edit v0.4
-          </p>
-
-          <h2 className="mt-4 text-4xl font-black leading-tight">
-            {product.name}
-          </h2>
-
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">
-            Редактирайте данните на продукта. Публикуването и скриването могат
-            да се управляват и от списъка с продукти.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link
-            href={`/admin/products/${product.id}/images`}
-            className="rounded-full border border-sky-400/30 bg-sky-400/10 px-6 py-3 text-center text-sm font-black text-sky-100 transition hover:bg-sky-400/15"
-          >
-            Снимки
-          </Link>
-
-          <Link
-            href="/admin/products"
-            className="rounded-full border border-white/10 bg-white/[0.04] px-6 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.09]"
-          >
-            Назад към продуктите
-          </Link>
-        </div>
-      </div>
-
-      {query.error && (
-        <div className="mb-8 rounded-2xl border border-red-400/25 bg-red-400/[0.08] p-5 text-sm font-bold leading-7 text-red-200">
-          {query.error}
-        </div>
-      )}
-
-      {formCategories.length === 0 ? (
-        <div className="rounded-[2rem] border border-amber-400/20 bg-amber-400/[0.08] p-8 text-amber-100">
-          <h3 className="text-2xl font-black">Липсват категории.</h3>
-          <p className="mt-4 text-sm leading-7">
-            Първо трябва да се изпълни taxonomy seed migration-ът за категории
-            и подкатегории.
-          </p>
-        </div>
-      ) : (
+      <ProductWorkspaceNav productId={product.id} active="edit"/>
+      <div className="admin-workbar"><div><h2>{product.name}</h2><p>{product.is_published?"Видим в магазина":"Скрит продукт"}</p></div></div>
+      {query.error&&<p role="alert" className="admin-warning">{query.error}</p>}
+      {formCategories.length===0?<div className="admin-warning" role="alert">Няма достъпни категории. Провери каталога преди запис.</div>:(
         <ProductForm
           mode="edit"
           categories={formCategories}

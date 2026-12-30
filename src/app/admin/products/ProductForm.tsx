@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useFormStatus } from "react-dom";
+import Link from "next/link";
 import { createProduct, updateProduct } from "./actions";
 
 type ProductFormCategory = {
@@ -56,9 +58,6 @@ const stockStatuses = [
     label: "Изчерпан",
   },
 ];
-
-const fieldClassName =
-  "w-full rounded-2xl border border-white/10 bg-[#111827] px-5 py-4 text-white outline-none placeholder:text-slate-500 focus:border-sky-400";
 
 function slugify(input: string) {
   const basicMap: Record<string, string> = {
@@ -130,411 +129,96 @@ function getDefaultValues(
   };
 }
 
-export default function ProductForm({
-  mode = "create",
-  categories,
-  brands,
-  initialValues,
-}: ProductFormProps) {
-  const defaults = getDefaultValues(categories, initialValues);
-  const [name, setName] = useState(defaults.name);
-  const [slug, setSlug] = useState(defaults.slug);
-  const [slugTouched, setSlugTouched] = useState(mode === "edit");
-  const [categoryId, setCategoryId] = useState(defaults.categoryId);
+function EditorSubmit({edit}:{edit:boolean}) {
+  const {pending}=useFormStatus();
+  return <button type="submit" className="admin-btn primary" disabled={pending}>{pending?"Запазване…":edit?"Запази промените":"Създай и добави снимки"}</button>;
+}
 
-  const selectedCategory = useMemo(
-    () => categories.find((category) => category.id === categoryId) ?? null,
-    [categories, categoryId],
-  );
-
-  const availableSubcategories = selectedCategory?.subcategories ?? [];
-  const selectedSubcategoryId =
-    availableSubcategories.find(
-      (subcategory) => subcategory.id === defaults.subcategoryId,
-    )?.id ?? availableSubcategories[0]?.id ?? "";
-
-  function handleNameChange(value: string) {
-    setName(value);
-
-    if (!slugTouched) {
-      setSlug(slugify(value));
-    }
+export default function ProductForm({mode="create",categories,brands,initialValues}:ProductFormProps) {
+  const defaults=getDefaultValues(categories,initialValues);
+  const isEditMode=mode==="edit";
+  const [name,setName]=useState(defaults.name);
+  const [slug,setSlug]=useState(defaults.slug);
+  const [slugTouched,setSlugTouched]=useState(isEditMode);
+  const [categoryId,setCategoryId]=useState(defaults.categoryId);
+  const [subcategoryId,setSubcategoryId]=useState(defaults.subcategoryId);
+  const [brandId,setBrandId]=useState(defaults.brandId);
+  const [newBrand,setNewBrand]=useState("");
+  const [published,setPublished]=useState(defaults.isPublished);
+  const availableSubcategories=useMemo(()=>categories.find(category=>category.id===categoryId)?.subcategories??[],[categories,categoryId]);
+  const categoryMissing=!!categoryId&&!categories.some(c=>c.id===categoryId);
+  const subcategoryMissing=!!subcategoryId&&!availableSubcategories.some(c=>c.id===subcategoryId);
+  const brandMissing=!!brandId&&!brands.some(b=>b.id===brandId);
+  const formAction=isEditMode?updateProduct:createProduct;
+  function changeName(value:string){setName(value);if(!slugTouched)setSlug(slugify(value));}
+  function changeCategory(value:string){
+    setCategoryId(value);
+    const next=categories.find(c=>c.id===value)?.subcategories??[];
+    setSubcategoryId(next[0]?.id??"");
   }
 
-  const isEditMode = mode === "edit";
-  const formAction = isEditMode ? updateProduct : createProduct;
-
-  return (
-    <form action={formAction} className="grid gap-8">
-      {isEditMode && defaults.id && (
-        <input type="hidden" name="product_id" value={defaults.id} />
-      )}
-
-      <section className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 md:p-8">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-            Основна информация
-          </p>
-
-          <h2 className="mt-3 text-3xl font-black">Данни за продукта</h2>
-        </div>
-
-        <div className="mt-7 grid gap-5">
-          <div>
-            <label
-              htmlFor="name"
-              className="mb-2 block text-sm font-bold text-slate-300"
-            >
-              Име на продукта <span className="text-sky-300">*</span>
-            </label>
-
-            <input
-              id="name"
-              name="name"
-              value={name}
-              onChange={(event) => handleNameChange(event.target.value)}
-              placeholder="Напр. Класическа китара YAMAHA C 40, размер 4/4"
-              className={fieldClassName}
-              required
-            />
+  return <form action={formAction} className="admin-product-editor admin-form-fields">
+    {isEditMode&&defaults.id&&<input type="hidden" name="product_id" value={defaults.id}/>}
+    {!isEditMode&&<input type="hidden" name="next_step" value="images"/>}
+    <div className="admin-editor-columns">
+      <div className="admin-editor-main">
+        <section className="admin-panel admin-editor-identity">
+          <div className="admin-panel-heading"><h2>Основни данни</h2></div>
+          <div className="admin-field-grid">
+            <label className="admin-field-full">Име на продукта *<input name="name" value={name} onChange={e=>changeName(e.target.value)} placeholder="Напр. Yamaha C40" minLength={2} required/></label>
+            <label>Марка *<select name="brand_id" value={brandId} onChange={e=>setBrandId(e.target.value)} required={!newBrand.trim()}>
+              <option value="">Избери марка</option>
+              {brandMissing&&<option value={brandId}>Текуща марка (неактивна)</option>}
+              {brands.map(brand=><option key={brand.id} value={brand.id}>{brand.name}</option>)}
+            </select></label>
+            <label>Нова марка<input name="new_brand_name" placeholder="Само ако липсва" value={newBrand} onChange={e=>setNewBrand(e.target.value)}/><small>Въведеното име заменя избраната марка.</small></label>
+            <label>Категория *<select name="category_id" value={categoryId} onChange={e=>changeCategory(e.target.value)} required>
+              <option value="">Избери категория</option>
+              {categoryMissing&&<option value={categoryId}>Текуща категория (неактивна)</option>}
+              {categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}
+            </select></label>
+            <label>Подкатегория *<select name="subcategory_id" value={subcategoryId} onChange={e=>setSubcategoryId(e.target.value)} required>
+              <option value="">Избери подкатегория</option>
+              {subcategoryMissing&&<option value={subcategoryId}>Текуща подкатегория (неактивна)</option>}
+              {availableSubcategories.map(sub=><option key={sub.id} value={sub.id}>{sub.name}</option>)}
+            </select></label>
+            {(categoryMissing||subcategoryMissing||brandMissing)&&<p className="admin-field-full admin-warning" role="alert">Текущата категоризация или марка не е сред активните. Избери активна стойност преди запис.</p>}
           </div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label
-                htmlFor="slug"
-                className="mb-2 block text-sm font-bold text-slate-300"
-              >
-                Slug <span className="text-sky-300">*</span>
-              </label>
-
-              <input
-                id="slug"
-                name="slug"
-                value={slug}
-                onChange={(event) => {
-                  setSlugTouched(true);
-                  setSlug(slugify(event.target.value));
-                }}
-                placeholder="yamaha-c40"
-                className={fieldClassName}
-                required
-              />
-
-              <p className="mt-2 text-xs leading-5 text-slate-500">
-                Използва се за бъдещия адрес на продукта. Само малки латински
-                букви, цифри и тирета.
-              </p>
-            </div>
-
-            <div>
-              <label
-                htmlFor="sku"
-                className="mb-2 block text-sm font-bold text-slate-300"
-              >
-                SKU / вътрешен код
-              </label>
-
-              <input
-                id="sku"
-                name="sku"
-                placeholder="По желание"
-                defaultValue={defaults.sku}
-                className={fieldClassName}
-              />
-            </div>
+        </section>
+        <section className="admin-panel admin-editor-description">
+          <div className="admin-panel-heading"><h2>Описание</h2></div>
+          <div className="admin-field-grid">
+            <label className="admin-field-full">Кратко описание<textarea name="short_description" rows={3} defaultValue={defaults.shortDescription} placeholder="Кратък текст за продуктовата карта."/></label>
+            <label className="admin-field-full">Пълно описание<textarea name="description" rows={10} defaultValue={defaults.description} placeholder="Информация за продукта."/></label>
           </div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label
-                htmlFor="brand_id"
-                className="mb-2 block text-sm font-bold text-slate-300"
-              >
-                Марка
-              </label>
-
-              <select
-                id="brand_id"
-                name="brand_id"
-                className={fieldClassName}
-                defaultValue={defaults.brandId}
-              >
-                <option value="">Изберете марка</option>
-                {brands.map((brand) => (
-                  <option key={brand.id} value={brand.id}>
-                    {brand.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="new_brand_name"
-                className="mb-2 block text-sm font-bold text-slate-300"
-              >
-                Нова марка
-              </label>
-
-              <input
-                id="new_brand_name"
-                name="new_brand_name"
-                placeholder="Попълнете само ако марката липсва"
-                className={fieldClassName}
-              />
-
-              <p className="mt-2 text-xs leading-5 text-slate-500">
-                Ако въведете нова марка, тя ще бъде създадена автоматично и ще
-                се използва за продукта.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 md:p-8">
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-          Категоризация
-        </p>
-
-        <div className="mt-7 grid gap-5 md:grid-cols-2">
-          <div>
-            <label
-              htmlFor="category_id"
-              className="mb-2 block text-sm font-bold text-slate-300"
-            >
-              Категория <span className="text-sky-300">*</span>
-            </label>
-
-            <select
-              id="category_id"
-              name="category_id"
-              value={categoryId}
-              onChange={(event) => setCategoryId(event.target.value)}
-              className={fieldClassName}
-              required
-            >
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="subcategory_id"
-              className="mb-2 block text-sm font-bold text-slate-300"
-            >
-              Подкатегория <span className="text-sky-300">*</span>
-            </label>
-
-            <select
-              key={categoryId}
-              id="subcategory_id"
-              name="subcategory_id"
-              defaultValue={selectedSubcategoryId}
-              className={fieldClassName}
-              required
-            >
-              {availableSubcategories.map((subcategory) => (
-                <option key={subcategory.id} value={subcategory.id}>
-                  {subcategory.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 md:p-8">
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-          Описание и цена
-        </p>
-
-        <div className="mt-7 grid gap-5">
-          <div>
-            <label
-              htmlFor="short_description"
-              className="mb-2 block text-sm font-bold text-slate-300"
-            >
-              Кратко описание
-            </label>
-
-            <textarea
-              id="short_description"
-              name="short_description"
-              rows={3}
-              placeholder="Кратък текст за продуктовите карти."
-              defaultValue={defaults.shortDescription}
-              className={fieldClassName}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="description"
-              className="mb-2 block text-sm font-bold text-slate-300"
-            >
-              Пълно описание
-            </label>
-
-            <textarea
-              id="description"
-              name="description"
-              rows={6}
-              placeholder="По-подробно описание за продуктовата страница."
-              defaultValue={defaults.description}
-              className={fieldClassName}
-            />
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-[1fr_180px_220px]">
-            <div>
-              <label
-                htmlFor="price_amount"
-                className="mb-2 block text-sm font-bold text-slate-300"
-              >
-                Цена <span className="text-sky-300">*</span>
-              </label>
-
-              <input
-                id="price_amount"
-                name="price_amount"
-                inputMode="decimal"
-                placeholder="150,00"
-                defaultValue={defaults.priceAmount}
-                className={fieldClassName}
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="currency"
-                className="mb-2 block text-sm font-bold text-slate-300"
-              >
-                Валута
-              </label>
-
-              <select
-                id="currency"
-                name="currency"
-                defaultValue={defaults.currency}
-                className={fieldClassName}
-              >
-                <option value="EUR">EUR</option>
-                <option value="BGN">BGN</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="stock_status"
-                className="mb-2 block text-sm font-bold text-slate-300"
-              >
-                Наличност
-              </label>
-
-              <select
-                id="stock_status"
-                name="stock_status"
-                defaultValue={defaults.stockStatus}
-                className={fieldClassName}
-              >
-                {stockStatuses.map((status) => (
-                  <option key={status.value} value={status.value}>
-                    {status.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 md:p-8">
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-          Публикуване
-        </p>
-
-        <div className="mt-7 grid gap-5">
-          <div>
-            <label
-              htmlFor="badges"
-              className="mb-2 block text-sm font-bold text-slate-300"
-            >
-              Етикети / badges
-            </label>
-
-            <input
-              id="badges"
-              name="badges"
-              placeholder="YAMAHA, 4/4, Класическа китара"
-              defaultValue={defaults.badges.join(", ")}
-              className={fieldClassName}
-            />
-
-            <p className="mt-2 text-xs leading-5 text-slate-500">
-              Разделяйте с comma: YAMAHA, 4/4, Класическа китара
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="flex cursor-pointer items-start gap-4 rounded-2xl border border-white/10 bg-black/20 p-5">
-              <input
-                name="is_published"
-                type="checkbox"
-                defaultChecked={defaults.isPublished}
-                disabled={!isEditMode}
-                className="mt-1 h-5 w-5 accent-sky-400"
-              />
-              <span>
-                <span className="block font-black text-white">Публикуван</span>
-                <span className="mt-1 block text-sm leading-6 text-slate-400">
-                  Публикуването се разрешава само ако са попълнени всички
-                  задължителни данни и има основна снимка и характеристики.
-                  {!isEditMode &&
-                    " Първо създайте продукта, после добавете съдържанието му."}
-                </span>
-              </span>
-            </label>
-
-            <label className="flex cursor-pointer items-start gap-4 rounded-2xl border border-white/10 bg-black/20 p-5">
-              <input
-                name="is_featured"
-                type="checkbox"
-                defaultChecked={defaults.isFeatured}
-                className="mt-1 h-5 w-5 accent-sky-400"
-              />
-              <span>
-                <span className="block font-black text-white">Избран продукт</span>
-                <span className="mt-1 block text-sm leading-6 text-slate-400">
-                  Подготвя продукта за секцията „Избрани продукти“.
-                </span>
-              </span>
-            </label>
-          </div>
-        </div>
-      </section>
-
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <a
-          href="/admin/products"
-          className="rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-4 text-center text-sm font-black text-white transition hover:bg-white/[0.09]"
-        >
-          Отказ
-        </a>
-
-        <button
-          type="submit"
-          className="cursor-pointer rounded-2xl bg-gradient-to-r from-sky-400 to-blue-700 px-7 py-4 text-center text-sm font-black text-white shadow-xl shadow-blue-950/40 transition hover:brightness-110"
-        >
-          {isEditMode ? "Запази промените" : "Създай продукта"}
-        </button>
+        </section>
       </div>
-    </form>
-  );
+      <div className="admin-editor-side">
+        <section className="admin-panel admin-editor-price">
+          <div className="admin-panel-heading"><h2>Цена и наличност</h2></div>
+          <div className="admin-field-grid admin-price-fields">
+            <label>Цена *<input name="price_amount" inputMode="decimal" placeholder="150,00" defaultValue={defaults.priceAmount} required/></label>
+            <label>Валута<select name="currency" defaultValue={defaults.currency}><option value="EUR">EUR</option><option value="BGN">BGN</option></select></label>
+            <label className="admin-field-full">Наличност<select name="stock_status" defaultValue={defaults.stockStatus}>{stockStatuses.map(status=><option key={status.value} value={status.value}>{status.label}</option>)}</select></label>
+          </div>
+        </section>
+        <section className="admin-panel admin-editor-visibility">
+          <div className="admin-panel-heading"><h2>Публикуване</h2><span className={"admin-pill "+(published?"is-live":"is-hidden")}>{published?"Публикуван":"Скрит"}</span></div>
+          <div className="admin-editor-checks">
+            <label className="admin-editor-check"><input name="is_published" type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)} disabled={!isEditMode}/><span><strong>Видим в магазина</strong><small>{isEditMode?"Изисква основна снимка, характеристики и задължителните данни.":"Първо създай продукта, добави снимки и характеристики, след това го публикувай."}</small></span></label>
+            <label className="admin-editor-check"><input name="is_featured" type="checkbox" defaultChecked={defaults.isFeatured}/><span><strong>Избран продукт</strong><small>Включва продукта сред кандидатите за избрани предложения.</small></span></label>
+          </div>
+        </section>
+        <section className="admin-panel admin-editor-extra">
+          <div className="admin-panel-heading"><h2>Допълнителни данни</h2></div>
+          <div className="admin-field-grid">
+            <label className="admin-field-full">Адрес на продукта (slug) *<input name="slug" value={slug} onChange={e=>{setSlugTouched(true);setSlug(slugify(e.target.value));}} required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="yamaha-c40"/><small>{isEditMode?"Промяна на адреса може да засегне съществуващи връзки и SEO.":"Генерира се автоматично от името."}</small></label>
+            <label className="admin-field-full">SKU / вътрешен код<input name="sku" defaultValue={defaults.sku} placeholder="По желание"/></label>
+            <label className="admin-field-full">Етикети<input name="badges" defaultValue={defaults.badges.join(", ")} placeholder="Yamaha, 4/4"/><small>Раздели етикетите със запетая.</small></label>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div className="admin-editor-save"><span className="admin-muted">* Задължителни полета</span><div className="admin-actions"><Link href="/admin/products" className="admin-btn">Отказ</Link><EditorSubmit edit={isEditMode}/></div></div>
+  </form>;
 }

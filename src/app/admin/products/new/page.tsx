@@ -83,47 +83,13 @@ export default async function AdminNewProductPage({
     <AdminShell
       activePage="products"
       title="Нов продукт"
-      description="Добавяне на продукт в Supabase каталога."
+      description="Създай нов артикул в каталога."
       userEmail={user.email}
       displayName={adminProfile.displayName}
     >
-      <div className="mb-8 flex flex-col justify-between gap-5 rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/30 to-black p-7 md:flex-row md:items-end md:p-9">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-            Admin Product Create v0.2
-          </p>
-
-          <h2 className="mt-4 text-4xl font-black leading-tight">
-            Добавяне на продукт
-          </h2>
-
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">
-            Първата работеща форма записва продукт в базата. Снимките ще бъдат добавени в отделен Storage batch.
-          </p>
-        </div>
-
-        <Link
-          href="/admin/products"
-          className="rounded-full border border-white/10 bg-white/[0.04] px-6 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.09]"
-        >
-          Назад към продуктите
-        </Link>
-      </div>
-
-      {params.error && (
-        <div className="mb-8 rounded-2xl border border-red-400/25 bg-red-400/[0.08] p-5 text-sm font-bold leading-7 text-red-200">
-          {params.error}
-        </div>
-      )}
-
-      {formCategories.length === 0 ? (
-        <div className="rounded-[2rem] border border-amber-400/20 bg-amber-400/[0.08] p-8 text-amber-100">
-          <h3 className="text-2xl font-black">Липсват категории.</h3>
-          <p className="mt-4 text-sm leading-7">
-            Първо трябва да се изпълни taxonomy seed migration-ът за категории и подкатегории.
-          </p>
-        </div>
-      ) : (
+      <div className="admin-workbar"><div><h2>Добавяне на продукт</h2><p>Новият продукт се създава скрит, докато добавиш снимки и характеристики.</p></div><Link href="/admin/products" className="admin-btn">← Продукти</Link></div>
+      {params.error&&<p role="alert" className="admin-warning">{params.error}</p>}
+      {formCategories.length===0?<div className="admin-warning" role="alert">Няма достъпни категории. Провери каталога преди запис.</div>:(
         <ProductForm categories={formCategories} brands={brands} />
       )}
     </AdminShell>

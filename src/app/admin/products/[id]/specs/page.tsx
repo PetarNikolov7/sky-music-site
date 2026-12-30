@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import ProductWorkspaceNav from "../../ProductWorkspaceNav";
+import { ConfirmSpecForm, SpecSubmit } from "./SpecFormControls";
 import { notFound } from "next/navigation";
 import AdminShell from "@/app/admin/components/AdminShell";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
@@ -113,350 +114,56 @@ export default async function ProductSpecsPage({
   const bulkSpecsText = createBulkSpecsText(specs);
 
   return (
-    <AdminShell
-      activePage="products"
-      title="Характеристики"
-      description="Управление на product_specs за конкретен продукт."
-      userEmail={user.email}
-      displayName={adminProfile.displayName}
-    >
-      <div className="rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900 via-blue-950/30 to-black p-7 md:p-9">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-300">
-              Admin Product Specs v0.7b
-            </p>
-
-            <h2 className="mt-4 text-4xl font-black leading-tight">
-              {product.name}
-            </h2>
-
-            <div className="mt-5 flex flex-wrap gap-2 text-sm">
-              <span className="rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-slate-300">
-                slug: {product.slug}
-              </span>
-
-              {product.sku && (
-                <span className="rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-slate-300">
-                  SKU: {product.sku}
-                </span>
-              )}
-
-              <span className="rounded-full border border-sky-400/20 bg-sky-400/10 px-4 py-2 text-sky-100">
-                {getRelationName(product.brands)}
-              </span>
-
-              <span className="rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-slate-300">
-                {getRelationName(product.categories)} ·{" "}
-                {getRelationName(product.subcategories)}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/admin/products"
-              className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-center text-sm font-black text-white transition hover:bg-white/[0.09]"
-            >
-              ← Продукти
-            </Link>
-
-            <Link
-              href={`/admin/products/${product.id}/edit`}
-              className="rounded-full bg-sky-400 px-5 py-3 text-center text-sm font-black text-black transition hover:bg-sky-300"
-            >
-              Редакция
-            </Link>
-
-            <Link
-              href={`/admin/products/${product.id}/images`}
-              className="rounded-full bg-white px-5 py-3 text-center text-sm font-black text-black transition hover:bg-slate-200"
-            >
-              Снимки
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {messages.created && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Характеристиката беше добавена успешно.
-        </div>
-      )}
-
-      {messages.updated && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Характеристиката беше обновена успешно.
-        </div>
-      )}
-
-      {messages.bulkUpdated && (
-        <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-5 text-sm font-bold leading-7 text-emerald-200">
-          Характеристиките бяха записани успешно. Записани редове:{" "}
-          {messages.bulkUpdated}.
-        </div>
-      )}
-
-      {messages.deleted && (
-        <div className="mt-6 rounded-2xl border border-sky-400/25 bg-sky-400/[0.08] p-5 text-sm font-bold leading-7 text-sky-100">
-          Характеристиката беше изтрита успешно.
-        </div>
-      )}
-
-      {messages.error && (
-        <div className="mt-6 rounded-2xl border border-red-400/25 bg-red-400/[0.08] p-5 text-sm font-bold leading-7 text-red-200">
-          {messages.error}
-        </div>
-      )}
-
-      {product.is_published && (
-        <div className="mt-6 rounded-2xl border border-amber-400/25 bg-amber-400/[0.08] p-5 text-sm font-bold leading-7 text-amber-100">
-          Продуктът е публикуван. Последната характеристика не може да бъде
-          изтрита. Първо скрийте продукта или добавете характеристика
-          заместител.
-        </div>
-      )}
-
-      {specsError && (
-        <div className="mt-6 rounded-2xl border border-red-400/25 bg-red-400/[0.08] p-5 text-sm leading-7 text-red-200">
-          <p className="font-black">Грешка при зареждане на характеристиките.</p>
-          <p className="mt-2">{specsError.message}</p>
-        </div>
-      )}
-
-      <section className="mt-8 rounded-[2rem] border border-sky-400/20 bg-sky-400/[0.06] p-6 md:p-8">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
-              Бързо редактиране
-            </p>
-
-            <h3 className="mt-3 text-3xl font-black">
-              Копирайте характеристиките наведнъж
-            </h3>
-
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-              Поставете всяка характеристика на нов ред във формат{" "}
-              <strong>Име: Стойност</strong>. При запис системата ще замени
-              текущите характеристики с тези редове и ще ги подреди автоматично.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4 text-sm text-slate-300">
-            Текущи характеристики:{" "}
-            <span className="font-black text-white">{specs.length}</span>
-          </div>
-        </div>
-
-        <form action={replaceProductSpecsFromText} className="mt-7">
-          <input type="hidden" name="product_id" value={product.id} />
-
-          <label
-            htmlFor="bulk-specs"
-            className="mb-3 block text-sm font-bold text-slate-200"
-          >
-            Характеристики
-          </label>
-
-          <textarea
-            id="bulk-specs"
-            name="bulk_specs"
-            defaultValue={bulkSpecsText}
-            rows={14}
-            placeholder={`Размер: 4/4 стандартен – 39"\nЧелна дъска: Смърч\nЗадна дъска и страници: Meranti\nГриф: Палисандър`}
-            className="w-full rounded-2xl border border-white/10 bg-black/30 px-5 py-4 font-mono text-sm leading-7 text-white outline-none placeholder:text-slate-600 focus:border-sky-400"
-          />
-
-          <div className="mt-4 rounded-2xl border border-amber-400/20 bg-amber-400/[0.08] p-4 text-sm leading-7 text-amber-100">
-            Внимание: този бутон заменя всички текущи характеристики на продукта
-            с текста от голямото поле. Новият комплект се записва преди старият
-            да бъде премахнат, за да не остане продуктът без характеристики при
-            грешка.
-          </div>
-
-          <button
-            type="submit"
-            className="mt-5 w-full cursor-pointer rounded-2xl bg-gradient-to-r from-sky-400 to-blue-700 px-6 py-4 font-black text-white shadow-xl shadow-blue-950/30 transition hover:brightness-110"
-          >
-            Запази характеристиките
-          </button>
-        </form>
-      </section>
-
-      <section className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 md:p-8">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
-              Единичен ред
-            </p>
-
-            <h3 className="mt-3 text-3xl font-black">
-              Добавете характеристика ръчно
-            </h3>
-
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-              Използвайте това само ако искате да добавите един отделен ред, без
-              да заменяте целия списък.
-            </p>
-          </div>
-        </div>
-
-        <form
-          action={createProductSpec}
-          className="mt-7 grid gap-4 lg:grid-cols-[0.9fr_1.2fr_140px_auto]"
-        >
-          <input type="hidden" name="product_id" value={product.id} />
-
-          <div>
-            <label className="mb-2 block text-sm font-bold text-slate-300">
-              Име
-            </label>
-            <input
-              name="label"
-              placeholder="Напр. Челна дъска"
-              className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-slate-600 focus:border-sky-400"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-bold text-slate-300">
-              Стойност
-            </label>
-            <input
-              name="value"
-              placeholder="Напр. Смърч"
-              className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-slate-600 focus:border-sky-400"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-bold text-slate-300">
-              Ред
-            </label>
-            <input
-              name="sort_order"
-              type="number"
-              defaultValue={nextSortOrder}
-              className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none focus:border-sky-400"
-            />
-          </div>
-
-          <div className="flex items-end">
-            <button
-              type="submit"
-              className="w-full cursor-pointer rounded-2xl bg-white px-5 py-3 font-black text-black transition hover:bg-slate-200"
-            >
-              Добави
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <section className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 md:p-8">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
-              Списък
-            </p>
-
-            <h3 className="mt-3 text-3xl font-black">Текущи характеристики</h3>
-          </div>
-
-          <p className="max-w-xl text-sm leading-7 text-slate-400">
-            За дребна поправка редактирайте конкретния ред отдолу. За масово
-            копиране използвайте голямото поле горе.
-          </p>
-        </div>
-
-        {specs.length === 0 ? (
-          <div className="mt-7 rounded-2xl border border-dashed border-white/15 bg-black/20 p-8 text-center text-slate-400">
-            Този продукт все още няма характеристики.
-          </div>
-        ) : (
-          <div className="mt-7 grid gap-4">
-            {specs.map((spec) => (
-              <article
-                key={spec.id}
-                className="rounded-2xl border border-white/10 bg-black/20 p-4 md:p-5"
-              >
-                <form
-                  action={updateProductSpec}
-                  className="grid gap-4 lg:grid-cols-[120px_0.85fr_1.2fr_auto_auto]"
-                >
-                  <input type="hidden" name="product_id" value={product.id} />
-                  <input type="hidden" name="spec_id" value={spec.id} />
-
-                  <div>
-                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                      Ред
-                    </label>
-                    <input
-                      name="sort_order"
-                      type="number"
-                      defaultValue={spec.sort_order}
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-white outline-none focus:border-sky-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                      Име
-                    </label>
-                    <input
-                      name="label"
-                      defaultValue={spec.label}
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-white outline-none focus:border-sky-400"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                      Стойност
-                    </label>
-                    <input
-                      name="value"
-                      defaultValue={spec.value}
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-white outline-none focus:border-sky-400"
-                      required
-                    />
-                  </div>
-
-                  <div className="flex items-end">
-                    <button
-                      type="submit"
-                      className="w-full cursor-pointer rounded-xl bg-sky-400 px-4 py-3 text-sm font-black text-black transition hover:bg-sky-300"
-                    >
-                      Запази
-                    </button>
-                  </div>
-
-                  <div className="flex items-end">
-                    <button
-                      form={`delete-spec-${spec.id}`}
-                      type="submit"
-                      className="w-full cursor-pointer rounded-xl border border-red-400/25 bg-red-400/[0.08] px-4 py-3 text-sm font-black text-red-200 transition hover:bg-red-400/[0.14]"
-                    >
-                      Изтрий
-                    </button>
-                  </div>
-                </form>
-
-                <form
-                  id={`delete-spec-${spec.id}`}
-                  action={deleteProductSpec}
-                  className="hidden"
-                >
-                  <input type="hidden" name="product_id" value={product.id} />
-                  <input type="hidden" name="spec_id" value={spec.id} />
-                </form>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+    <AdminShell activePage="products" title="Характеристики" userEmail={user.email} displayName={adminProfile.displayName}>
+      <ProductWorkspaceNav productId={product.id} active="specs"/>
+      <div className="admin-workbar"><div><h2>{product.name}</h2><p>{getRelationName(product.brands)} · {getRelationName(product.categories)} · {getRelationName(product.subcategories)}</p></div><span className="admin-pill">{specs.length} характеристики</span></div>
+      {messages.created&&<p role="status" className="admin-notice">Характеристиката е добавена.</p>}
+      {messages.updated&&<p role="status" className="admin-notice">Характеристиката е обновена.</p>}
+      {messages.bulkUpdated&&<p role="status" className="admin-notice">Записани характеристики: {messages.bulkUpdated}.</p>}
+      {messages.deleted&&<p role="status" className="admin-notice">Характеристиката е премахната.</p>}
+      {messages.error&&<p role="alert" className="admin-warning">{messages.error}</p>}
+      {specsError?<p role="alert" className="admin-warning">Характеристиките не можаха да се заредят. Опресни страницата преди редакция.</p>:
+      <div className="admin-specs-layout admin-form-fields">
+        <section className="admin-panel admin-specs-bulk">
+          <div className="admin-panel-heading"><h2>Редакция на целия списък</h2></div>
+          <p className="admin-muted">По една характеристика на ред във формат „Име: Стойност“.</p>
+          <ConfirmSpecForm action={replaceProductSpecsFromText} message="Да заменим ли всички текущи характеристики с въведения текст?" className="admin-specs-form">
+            <input type="hidden" name="product_id" value={product.id}/>
+            <label>Характеристики<textarea name="bulk_specs" defaultValue={bulkSpecsText} rows={13} required placeholder={"Размер: 4/4\nЧелна дъска: Смърч"}/></label>
+            <p className="admin-muted">Този запис заменя целия текущ списък.</p>
+            <SpecSubmit primary>Запази целия списък</SpecSubmit>
+          </ConfirmSpecForm>
+        </section>
+        <section className="admin-panel admin-specs-add">
+          <div className="admin-panel-heading"><h2>Добави един ред</h2></div>
+          <form action={createProductSpec} className="admin-specs-form">
+            <input type="hidden" name="product_id" value={product.id}/>
+            <label>Име<input name="label" placeholder="Напр. Челна дъска" required/></label>
+            <label>Стойност<input name="value" placeholder="Напр. Смърч" required/></label>
+            <label>Ред<input name="sort_order" type="number" defaultValue={nextSortOrder}/></label>
+            <SpecSubmit primary>Добави характеристика</SpecSubmit>
+          </form>
+        </section>
+        <section className="admin-panel admin-specs-list">
+          <div className="admin-panel-heading"><h2>Текущи характеристики</h2><span className="admin-muted">{specs.length} реда</span></div>
+          {product.is_published&&<p className="admin-muted">Последната характеристика на публикуван продукт е защитена.</p>}
+          {!specs.length?<div className="admin-empty">Все още няма характеристики.</div>:<div className="admin-specs-rows">
+            {specs.map(spec=><article key={spec.id} className="admin-specs-row">
+              <form action={updateProductSpec} className="admin-specs-row-edit">
+                <input type="hidden" name="product_id" value={product.id}/><input type="hidden" name="spec_id" value={spec.id}/>
+                <label>Ред<input name="sort_order" type="number" defaultValue={spec.sort_order}/></label>
+                <label>Име<input name="label" defaultValue={spec.label} required/></label>
+                <label>Стойност<input name="value" defaultValue={spec.value} required/></label>
+                <SpecSubmit>Запази</SpecSubmit>
+              </form>
+              {!(product.is_published&&specs.length===1)&&<ConfirmSpecForm action={deleteProductSpec} message="Да премахнем ли тази характеристика?">
+                <input type="hidden" name="product_id" value={product.id}/><input type="hidden" name="spec_id" value={spec.id}/>
+                <SpecSubmit danger>Изтрий</SpecSubmit>
+              </ConfirmSpecForm>}
+            </article>)}
+          </div>}
+        </section>
+      </div>}
     </AdminShell>
   );
 }

@@ -393,6 +393,9 @@ export async function createProduct(formData: FormData) {
   }
 
   updateTag(PUBLIC_CATALOG_CACHE_TAG);
+  if (getText(formData, "next_step") === "images") {
+    redirect(`/admin/products/${encodeURIComponent(insertedProduct.id)}/images?created=1`);
+  }
   redirect(`/admin/products?created=${encodeURIComponent(input.name)}`);
 }
 

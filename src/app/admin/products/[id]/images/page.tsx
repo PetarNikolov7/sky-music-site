@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminShell from "@/app/admin/components/AdminShell";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
+import ProductWorkspaceNav from "../../ProductWorkspaceNav";
 import ImageUploadForm from "./ImageUploadForm";
 import { saveImageOrder, setPrimaryProductImage } from "./actions";
 import ImageDeleteForm from "./ImageDeleteForm";
@@ -21,6 +22,7 @@ type ProductImagesPageProps = {
   }>;
   searchParams: Promise<{
     uploaded?: string;
+    created?: string;
     orderUpdated?: string;
     primaryUpdated?: string;
     deleted?: string;
@@ -104,9 +106,11 @@ export default async function ProductImagesPage({
   images.sort((a,b)=>Number(!!b.is_primary)-Number(!!a.is_primary));
   return (
     <AdminShell activePage="products" title="Продуктови снимки" userEmail={user.email} displayName={adminProfile.displayName}>
+      <ProductWorkspaceNav productId={product.id} active="images"/>
       <div className="admin-workbar"><div><h2>{product.name}</h2><p>{getRelationName(product.brands)} · {getRelationName(product.categories)} · {getRelationName(product.subcategories)}</p></div>
-        <div className="admin-actions"><Link href="/admin/products" className="admin-btn">← Продукти</Link><Link href={"/admin/products/"+product.id+"/edit"} className="admin-btn">Редакция</Link>{product.is_published&&<Link href={"/products/"+encodeURIComponent(product.slug)} target="_blank" rel="noopener noreferrer" className="admin-btn">В магазина ↗</Link>}</div>
+        <div className="admin-actions">{product.is_published&&<Link href={"/products/"+encodeURIComponent(product.slug)} target="_blank" rel="noopener noreferrer" className="admin-btn">В магазина ↗</Link>}</div>
       </div>
+      {query.created&&<p role="status" className="admin-notice">Продуктът е създаден като скрит. Добави снимки и характеристики, преди да го публикуваш.</p>}
       {query.error&&<p role="alert" className="admin-warning">{query.error}</p>}
       {query.primaryUpdated&&<p role="status" className="admin-notice">Основната снимка е обновена.</p>}
       {query.orderUpdated&&<p role="status" className="admin-notice">Редът е запазен.</p>}

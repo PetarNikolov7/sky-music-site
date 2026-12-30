@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ProductWorkspaceNav from "../../ProductWorkspaceNav";
 import AdminShell from "@/app/admin/components/AdminShell";
 import { requireAdmin } from "@/app/admin/lib/requireAdmin";
 
@@ -171,6 +172,7 @@ export default async function AdminProductPreviewPage({
       userEmail={user.email}
       displayName={adminProfile.displayName}
     >
+      <ProductWorkspaceNav productId={product.id} active="preview"/>
       <div className="rounded-[2rem] border border-sky-400/15 bg-gradient-to-br from-slate-900 via-blue-950/40 to-black p-7 md:p-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
