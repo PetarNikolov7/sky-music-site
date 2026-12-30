@@ -17,6 +17,7 @@ let initialized = false;
 let scriptLoaded = false;
 let lastPage = "";
 let memoryDenied = false;
+const trackedRequestNumbers = new Set<number>();
 
 export function getConsent(): Consent {
   if (typeof window === "undefined") return "unset";
@@ -170,19 +171,61 @@ function trackPageInternal(pathname: string) {
 }
 
 // Explicit allowlist of event names and contact channels. No user-provided data.
-export function trackLead() {
-  trackEvent("generate_lead", { lead_type: "order_request" });
+export function trackLead(orderNumber: unknown) {
+  // The honeypot returns success without an actual saved order. Never count it.
+  const number = typeof orderNumber === "number" || typeof orderNumber === "string" ? Number(orderNumber) : NaN;
+  if (!Number.isSafeInteger(number) || number <= 0 || trackedRequestNumbers.has(number)) return;
+  if (trackEvent("generate_lead", { lead_type: "order_request" })) {
+    // Deduplicate repeated callbacks within this page lifetime, never send the number.
+    if (trackedRequestNumbers.size >= 100) trackedRequestNumbers.clear();
+    trackedRequestNumbers.add(number);
+  }
 }
 
-export function trackContact(channel: "phone" | "whatsapp" | "messenger") {
+type ContactChannel = "phone" | "email" | "whatsapp" | "messenger" | "directions";
+export function trackContact(channel: ContactChannel) {
   trackEvent("contact_click", { contact_channel: channel });
 }
 
-function trackEvent(name: "generate_lead" | "contact_click", params: Record<string, string>) {
+// Only recognize our public contact endpoints; never send URL values, text or IDs.
+export function classifyStoreLink(href: string, origin: string): ContactChannel | "request" | null {
+  if (/^tel:\+359884211761$/i.test(href)) return "phone";
+  if (/^mailto:skymusicstorebg@gmail\.com(?:\?|$)/i.test(href)) return "email";
+  try {
+    const url = new URL(href, origin);
+    if (url.origin === origin && url.pathname === "/request") return "request";
+    if (url.origin === "https://wa.me" && url.pathname === "/359884211761") return "whatsapp";
+    if (url.origin === "https://m.me" && url.pathname === "/skymusicbg") return "messenger";
+    if (url.origin === "https://maps.app.goo.gl" && url.pathname === "/MbzcxmoBwE7t3Y8c6") return "directions";
+  } catch { /* malformed link */ }
+  return null;
+}
+
+export function trackStoreLink(href: string) {
+  const kind = classifyStoreLink(href, window.location.origin);
+  if (kind === "request") {
+    if (window.location.pathname === "/request") return;
+    trackEvent("request_click", { request_origin: window.location.pathname.startsWith("/products/") ? "product" : "navigation" });
+  } else if (kind) trackContact(kind);
+}
+
+export function subscribeStoreLinks() {
+  // Capture before the chat closes or Next.js changes page. Never interfere with navigation.
+  function onClick(event: MouseEvent) {
+    if (!(event.target instanceof Element) || event.button !== 0) return;
+    const link = event.target.closest("a[href]");
+    if (link) trackStoreLink(link.getAttribute("href") || "");
+  }
+  document.addEventListener("click", onClick, true);
+  return () => document.removeEventListener("click", onClick, true);
+}
+
+function trackEvent(name: "generate_lead" | "contact_click" | "request_click", params: Record<string, string>): boolean {
   try {
     const path = analyticsPath(window.location.pathname);
     if (!path || !isProductionHost() || getConsent() !== "granted" || !initialized ||
-        google()[DISABLE_KEY]) return;
+        google()[DISABLE_KEY] || !google().gtag) return false;
     google().gtag?.("event", name, { ...pageParameters(path), ...params, send_to: MEASUREMENT_ID });
-  } catch { /* Analytics must never affect a purchase request or contact action. */ }
+    return true;
+  } catch { return false; /* Analytics must never affect a purchase request or contact action. */ }
 }

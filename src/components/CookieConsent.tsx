@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
-  getConsent, subscribeConsent, saveConsent, trackPage, stopAnalytics,
+  getConsent, subscribeConsent, saveConsent, trackPage, stopAnalytics, subscribeStoreLinks,
   OPEN_COOKIE_SETTINGS, type ConsentChoice,
 } from "@/lib/analytics";
 
@@ -26,6 +26,10 @@ export default function CookieConsent({ pathname }: { pathname: string }) {
     if (admin || consent !== "granted") stopAnalytics(consent !== "granted");
     else trackPage(pathname);
   }, [admin, consent, pathname]);
+
+  useEffect(() => {
+    if (!admin && consent === "granted") return subscribeStoreLinks();
+  }, [admin, consent]);
 
   function choose(choice: ConsentChoice) {
     const saved = saveConsent(choice);

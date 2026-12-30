@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   MEASUREMENT_ID, CONSENT_KEY, analyticsPath, getConsent, saveConsent, trackPage,
-  trackLead, trackContact, subscribeConsent,
+  trackLead, trackContact, subscribeConsent, classifyStoreLink, trackStoreLink, subscribeStoreLinks,
 } from "../src/lib/analytics.ts";
 
 test("basic consent mode, sanitised events, withdrawal, re-grant and no admin analytics", () => {
@@ -23,7 +23,7 @@ test("basic consent mode, sanitised events, withdrawal, re-grant and no admin an
   };
   const unsubscribe = subscribeConsent(() => {});
   assert.equal(getConsent(), "unset");
-  trackPage("/request"); trackLead();
+  trackPage("/request"); trackLead(42);
   assert.equal(scripts.length, 0);
   assert.equal(window.dataLayer, undefined);
   assert.equal(saveConsent("denied"), true);
@@ -46,21 +46,47 @@ test("basic consent mode, sanitised events, withdrawal, re-grant and no admin an
   trackPage("/request");
   assert.equal(window.dataLayer.length, entries.length);
   scripts[0].onload();
-  trackLead(); trackContact("whatsapp");
+  const countBefore = window.dataLayer.length;
+  trackLead(undefined); trackLead(null); trackLead(0); trackLead(-1); trackLead(1.2); trackLead("bad");
+  assert.equal(window.dataLayer.length, countBefore);
+  trackLead(42); trackLead(42); trackLead("42"); trackContact("whatsapp");
+  assert.equal(window.dataLayer.length, countBefore + 2);
   entries = window.dataLayer.map(v => [...v]);
   assert.deepEqual(entries.at(-2).slice(0,2), ["event","generate_lead"]);
   assert.equal(entries.at(-1)[2].contact_channel, "whatsapp");
   assert.ok(!JSON.stringify(entries).includes("secret"));
+  assert.ok(!JSON.stringify(entries.at(-2)).includes("42"));
+  window.location.pathname = "/products/guitar-1";
+  trackStoreLink("/request?product=secret@example.com");
+  trackStoreLink("mailto:skymusicstorebg@gmail.com?subject=secret@example.com");
+  trackStoreLink("https://wa.me/359884211761?text=secret@example.com");
+  trackStoreLink("https://m.me/skymusicbg");
+  trackStoreLink("https://maps.app.goo.gl/MbzcxmoBwE7t3Y8c6");
+  trackStoreLink("tel:+359884211761");
+  entries = window.dataLayer.map(v => [...v]);
+  assert.deepEqual(entries.slice(-6).map(v => [v[1],v[2].request_origin || v[2].contact_channel]), [["request_click","product"],["contact_click","email"],["contact_click","whatsapp"],["contact_click","messenger"],["contact_click","directions"],["contact_click","phone"]]);
+  assert.ok(!JSON.stringify(entries).includes("secret"));
+  // One delegated listener, including nested elements, and clean teardown.
+  const listeners = new Map();
+  document.addEventListener = (name, handler, capture) => listeners.set(name, {handler,capture});
+  document.removeEventListener = (name, handler, capture) => { assert.equal(listeners.get(name).handler,handler); assert.equal(capture,true); listeners.delete(name); };
+  globalThis.Element = class { closest() { return {getAttribute: () => "tel:+359884211761"}; } };
+  const stopLinks = subscribeStoreLinks();
+  const beforeClick = window.dataLayer.length;
+  listeners.get("click").handler({target:new Element(),button:0});
+  listeners.get("click").handler({target:new Element(),button:2});
+  assert.equal(window.dataLayer.length,beforeClick+1);
+  stopLinks(); assert.equal(listeners.size,0);
   assert.equal(saveConsent("denied"), true);
   const eventCount = window.dataLayer.length;
   assert.equal(window["ga-disable-" + MEASUREMENT_ID], true);
-  trackLead(); trackPage("/products");
+  trackLead(43); trackStoreLink("tel:+359884211761"); trackPage("/products");
   assert.equal(window.dataLayer.length, eventCount);
   assert.ok(deleted.some(v => v.startsWith("_ga=")));
   assert.ok(!deleted.some(v => v.startsWith("order_session=")));
   saveConsent("granted");
   window.location.pathname = "/admin/orders";
-  trackPage("/admin/orders"); trackLead();
+  trackPage("/admin/orders"); trackLead(43); trackStoreLink("tel:+359884211761");
   assert.equal(window.dataLayer.length, eventCount);
   assert.equal(window["ga-disable-" + MEASUREMENT_ID], true);
   window.location.pathname = "/products/guitar-1";
@@ -74,3 +100,13 @@ test("basic consent mode, sanitised events, withdrawal, re-grant and no admin an
   assert.equal(window["ga-disable-" + MEASUREMENT_ID], true);
   unsubscribe();
 });
+
+ test("only known store destinations are classified", () => {
+  const origin = "https://www.skymusic.bg";
+  assert.equal(classifyStoreLink("/request?product=private",origin),"request");
+  assert.equal(classifyStoreLink("https://evil.example/request",origin),null);
+  assert.equal(classifyStoreLink("https://wa.me.evil.example/359884211761",origin),null);
+  assert.equal(classifyStoreLink("mailto:other@example.com",origin),null);
+  assert.equal(classifyStoreLink("tel:+359123456789",origin),null);
+  assert.equal(classifyStoreLink("/products",origin),null);
+ });
