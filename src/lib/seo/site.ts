@@ -6,6 +6,8 @@ export const STORE_PHONE = "+359884211761";
 export const STORE_EMAIL = "skymusicstorebg@gmail.com";
 export const STORE_MAP = "https://maps.app.goo.gl/MbzcxmoBwE7t3Y8c6";
 export const STORE_ID = SITE_URL + "/#store";
+export const STORE_FACEBOOK = "https://www.facebook.com/skymusicbg";
+export const STORE_INSTAGRAM = "https://www.instagram.com/skymusic.bg/";
 
 export function absoluteUrl(path: string) {
   return new URL(path, SITE_URL).href;
@@ -94,6 +96,7 @@ export function storeStructuredData() {
       addressCountry: "BG",
     },
     hasMap: STORE_MAP,
+    sameAs: [STORE_FACEBOOK, STORE_INSTAGRAM],
     hasMerchantReturnPolicy: merchantReturnPolicy(),
     hasShippingService: merchantShippingService(),
     openingHoursSpecification: [
