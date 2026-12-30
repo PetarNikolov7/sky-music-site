@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import { trackLead } from "@/lib/analytics";
+import { trackMetaLead } from "@/lib/metaPixel";
 import { linkedProductSlug, normalizeCourierOffice } from "@/lib/order/requestPolicy";
 
 const phone = "+359884211761";
@@ -251,6 +252,7 @@ function RequestPageContent({productFromUrl, productSlugFromUrl}: {productFromUr
       );
       setSubmitStatus("success");
       trackLead(result.orderNumber);
+      trackMetaLead(result.orderNumber);
     } catch (error) {
       submitLock.current = false;
       setSubmitStatus("error");
