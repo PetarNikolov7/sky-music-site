@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { openCookieSettings } from "@/lib/analytics";
+import { STORE_FACEBOOK, STORE_INSTAGRAM } from "@/lib/seo/site";
 
 const phoneDisplay = "+359 884 211 761";
 const phoneLink = "tel:+359884211761";
@@ -59,6 +60,25 @@ export default function SiteFooter() {
               Музикални инструменти, студио оборудване и аксесоари с доставка
               в цяла България и лично обслужване във физическия ни магазин.
             </p>
+
+            <nav aria-label="Социални мрежи" className="mt-6 flex flex-wrap gap-2">
+              <a href={STORE_FACEBOOK} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm font-semibold text-slate-200 transition hover:border-sky-400/40 hover:bg-sky-400/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                  <path d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.6 1.6-1.6h1.7V3.8c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2H8v3h2.6v8H14Z" />
+                </svg>
+                Facebook
+              </a>
+              <a href={STORE_INSTAGRAM} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm font-semibold text-slate-200 transition hover:border-sky-400/40 hover:bg-sky-400/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                Instagram
+              </a>
+            </nav>
 
             <div className="mt-6 rounded-2xl border border-sky-400/15 bg-sky-400/[0.07] p-4">
               <p className="text-sm leading-6 text-slate-300">
