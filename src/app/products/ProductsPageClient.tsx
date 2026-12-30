@@ -71,7 +71,7 @@ function ProductCard({product:p}:{product:ProductsPageProduct}) {
       {!!badges.length&&<div className="catalog-badges">{badges.map(b=><span key={b}>{b}</span>)}</div>}
       <p className="catalog-price">{p.price}</p>
       <div className="catalog-actions">
-        <ChatInquiryButton productName={p.name} className="store-btn-secondary">Запитване</ChatInquiryButton>
+        <ChatInquiryButton productName={p.name} productSlug={p.id} className="store-btn-secondary">Запитване</ChatInquiryButton>
         <Link href={requestHref(p)} prefetch={false} className="store-btn-primary">Поръчка / доставка</Link>
       </div>
     </div>

@@ -133,7 +133,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </section>
         <section className="product-overview product-purchase">
           <div className="product-action-group">
-            <ChatInquiryButton productName={product.name} className="store-btn-secondary">Запитване</ChatInquiryButton>
+            <ChatInquiryButton productName={product.name} productSlug={product.slug} className="store-btn-secondary">Запитване</ChatInquiryButton>
             <Link href={makeRequestLink(product.name,product.slug)} className="store-btn-primary">Поръчка / доставка →</Link>
           </div>
           <p className="product-confirm">След заявка ще потвърдим наличността, доставката и начина на плащане по телефона.</p>

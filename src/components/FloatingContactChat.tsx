@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { requestHrefForProduct } from "@/lib/order/requestPolicy";
 
 const whatsappNumber = "359884211761";
 const messengerUrl = "https://m.me/skymusicbg";
@@ -8,6 +9,7 @@ const openChatEventName = "sky-music-open-contact-chat";
 
 type ChatEventDetail = {
   productName?: string;
+  productSlug?: string;
 };
 
 function makeWhatsappLink(productName: string | null) {
@@ -23,6 +25,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
 
   const [panelOpen, setPanelOpen] = useState(false);
   const [productName, setProductName] = useState<string | null>(null);
+  const [productSlug, setProductSlug] = useState<string | null>(null);
 
   const whatsappLink = useMemo(
     () => makeWhatsappLink(productName),
@@ -38,6 +41,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
           : "";
 
       setProductName(requestedProduct || null);
+      setProductSlug(requestedProduct && typeof customEvent.detail?.productSlug === "string" ? customEvent.detail.productSlug : null);
       setPanelOpen(true);
     }
 
@@ -57,6 +61,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
       if (event.key === "Escape") {
         setPanelOpen(false);
         setProductName(null);
+        setProductSlug(null);
       }
     }
 
@@ -66,6 +71,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
       if (containerRef.current && !containerRef.current.contains(target)) {
         setPanelOpen(false);
         setProductName(null);
+        setProductSlug(null);
       }
     }
 
@@ -82,16 +88,19 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
     if (panelOpen) {
       setPanelOpen(false);
       setProductName(null);
+      setProductSlug(null);
       return;
     }
 
     setProductName(null);
+    setProductSlug(null);
     setPanelOpen(true);
   }
 
   function closePanel() {
     setPanelOpen(false);
     setProductName(null);
+    setProductSlug(null);
   }
 
   return (
@@ -144,7 +153,7 @@ export default function FloatingContactChat({showLauncher = true}: {showLauncher
           </div>
 
           <div className="contact-chat-footer">
-            За поръчка използвайте формата <a href="/request" onClick={closePanel}>„Поръчка / доставка“</a>.
+            За поръчка използвайте формата <a href={requestHrefForProduct(productName, productSlug)} onClick={closePanel}>„Поръчка / доставка“</a>.
           </div>
         </section>
       )}

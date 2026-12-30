@@ -9,11 +9,13 @@ type ChatInquiryButtonProps = Omit<
   "type" | "onClick"
 > & {
   productName?: string;
+  productSlug?: string;
   children?: ReactNode;
 };
 
 export default function ChatInquiryButton({
   productName,
+  productSlug,
   children = "Запитване",
   className,
   ...buttonProps
@@ -26,6 +28,7 @@ export default function ChatInquiryButton({
       new CustomEvent(openChatEventName, {
         detail: {
           productName,
+          productSlug,
         },
       }),
     );

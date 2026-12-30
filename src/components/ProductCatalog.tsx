@@ -451,7 +451,7 @@ export default function ProductCatalog({ products }: ProductCatalogProps) {
                         </a>
 
                         <ChatInquiryButton
-                          productName={product.name}
+                          productName={product.name} productSlug={product.id}
                           className="cursor-pointer rounded-full bg-white px-4 py-3 text-center text-sm font-black text-black transition hover:bg-sky-100"
                         >
                           Запитване

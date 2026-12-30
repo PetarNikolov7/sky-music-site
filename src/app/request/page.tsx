@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import { trackLead } from "@/lib/analytics";
+import { linkedProductSlug, normalizeCourierOffice } from "@/lib/order/requestPolicy";
 
 const phone = "+359884211761";
 const email = "skymusicstorebg@gmail.com";
@@ -25,206 +26,6 @@ type CourierProvider = "" | "Еконт" | "Спиди";
 
 type SubmitStatus = "idle" | "sending" | "success" | "error";
 
-type EcontOfficeMessage = {
-  id?: unknown;
-  code?: unknown;
-  officeCode?: unknown;
-  name?: unknown;
-  officeName?: unknown;
-  address?: unknown;
-  fullAddress?: unknown;
-};
-
-type SpeedyOfficeMessage = {
-  id?: unknown;
-  officeId?: unknown;
-  officeCode?: unknown;
-  code?: unknown;
-  name?: unknown;
-  officeName?: unknown;
-  address?: unknown;
-  fullAddress?: unknown;
-  localAddressString?: unknown;
-  siteName?: unknown;
-  site?: unknown;
-};
-
-function objectToReadableString(value: unknown) {
-  if (!value || typeof value !== "object") {
-    return "";
-  }
-
-  const record = value as Record<string, unknown>;
-  const priorityKeys = [
-    "fullAddress",
-    "addressLine",
-    "address",
-    "text",
-    "label",
-    "name",
-    "city",
-    "quarter",
-    "street",
-    "streetName",
-    "num",
-    "number",
-  ];
-
-  for (const key of priorityKeys) {
-    const nestedValue = record[key];
-
-    if (typeof nestedValue === "string" && nestedValue.trim()) {
-      return nestedValue.trim();
-    }
-
-    if (typeof nestedValue === "number") {
-      return String(nestedValue);
-    }
-  }
-
-  return Object.values(record)
-    .filter((nestedValue) => {
-      return (
-        (typeof nestedValue === "string" && nestedValue.trim()) ||
-        typeof nestedValue === "number"
-      );
-    })
-    .slice(0, 6)
-    .map((nestedValue) => String(nestedValue).trim())
-    .filter(Boolean)
-    .join(", ");
-}
-
-function safeString(value: unknown) {
-  if (typeof value === "string") {
-    return value.trim();
-  }
-
-  if (typeof value === "number") {
-    return String(value);
-  }
-
-  if (value && typeof value === "object") {
-    return objectToReadableString(value);
-  }
-
-  return "";
-}
-
-function getEcontOfficePayload(value: unknown): EcontOfficeMessage | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-
-  const root = value as Record<string, unknown>;
-  const possibleOffice =
-    root.office ??
-    root.selectedOffice ??
-    root.econtOffice ??
-    root.officeData ??
-    root.data ??
-    root;
-
-  if (!possibleOffice || typeof possibleOffice !== "object") {
-    return null;
-  }
-
-  return possibleOffice as EcontOfficeMessage;
-}
-
-function normalizeEcontOffice(value: unknown) {
-  const office = getEcontOfficePayload(value);
-
-  if (!office) {
-    return null;
-  }
-
-  const officeId =
-    safeString(office.code) ||
-    safeString(office.officeCode) ||
-    safeString(office.id);
-  const officeName =
-    safeString(office.name) || safeString(office.officeName);
-  const officeAddress =
-    safeString(office.address) || safeString(office.fullAddress);
-
-  if (!officeId && !officeName && !officeAddress) {
-    return null;
-  }
-
-  return {
-    officeId,
-    officeName,
-    officeAddress,
-  };
-}
-
-function parseMessagePayload(value: unknown) {
-  if (typeof value !== "string") {
-    return value;
-  }
-
-  try {
-    return JSON.parse(value) as unknown;
-  } catch {
-    return value;
-  }
-}
-
-function getSpeedyOfficePayload(value: unknown): SpeedyOfficeMessage | null {
-  const parsedValue = parseMessagePayload(value);
-
-  if (!parsedValue || typeof parsedValue !== "object") {
-    return null;
-  }
-
-  const root = parsedValue as Record<string, unknown>;
-  const possibleOffice =
-    root.returnedOfficeJsonObject ??
-    root.office ??
-    root.selectedOffice ??
-    root.speedyOffice ??
-    root.officeData ??
-    root.data ??
-    root;
-
-  if (!possibleOffice || typeof possibleOffice !== "object") {
-    return null;
-  }
-
-  return possibleOffice as SpeedyOfficeMessage;
-}
-
-function normalizeSpeedyOffice(value: unknown) {
-  const office = getSpeedyOfficePayload(value);
-
-  if (!office) {
-    return null;
-  }
-
-  const officeId =
-    safeString(office.officeId) ||
-    safeString(office.officeCode) ||
-    safeString(office.code) ||
-    safeString(office.id);
-  const officeName =
-    safeString(office.name) || safeString(office.officeName);
-  const officeAddress =
-    safeString(office.fullAddress) ||
-    safeString(office.address) ||
-    safeString(office.localAddressString);
-
-  if (!officeId && !officeName && !officeAddress) {
-    return null;
-  }
-
-  return {
-    officeId,
-    officeName,
-    officeAddress,
-  };
-}
-
 const deliveryMethods: DeliveryMethod[] = [
   "Доставка до офис на куриер",
   "Доставка до адрес",
@@ -237,10 +38,7 @@ const econtOfficeLocatorUrl = "https://officelocator.econt.com";
 const speedyOfficeLocatorUrl =
   "https://services.speedy.bg/office_locator_widget_v3/office_locator.php";
 
-function RequestPageContent() {
-  const searchParams = useSearchParams();
-  const productFromUrl = searchParams.get("product") ?? "";
-  const productSlugFromUrl = searchParams.get("productSlug") ?? "";
+function RequestPageContent({productFromUrl, productSlugFromUrl}: {productFromUrl: string; productSlugFromUrl: string}) {
 
   const [product, setProduct] = useState(productFromUrl);
   const [name, setName] = useState("");
@@ -264,6 +62,7 @@ function RequestPageContent() {
   const [note, setNote] = useState("");
   const [website, setWebsite] = useState("");
 
+  const submitLock = useRef(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
   const [submitError, setSubmitError] = useState("");
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
@@ -279,7 +78,7 @@ function RequestPageContent() {
     function handleEcontOfficeMessage(event: MessageEvent) {
       if (event.origin !== new URL(econtOfficeLocatorUrl).origin ||
           event.source !== econtFrame.current?.contentWindow) return;
-      const normalizedOffice = normalizeEcontOffice(event.data);
+      const normalizedOffice = normalizeCourierOffice(event.data, "econt");
 
       if (!normalizedOffice?.officeId) {
         return;
@@ -289,6 +88,7 @@ function RequestPageContent() {
       setCourierOfficeId(normalizedOffice.officeId);
       setCourierOfficeName(normalizedOffice.officeName);
       setCourierOfficeAddress(normalizedOffice.officeAddress);
+      if (normalizedOffice.officeCity) setCity(normalizedOffice.officeCity);
       setIsEcontLocatorOpen(false);
     }
 
@@ -311,7 +111,7 @@ function RequestPageContent() {
       if (event.origin !== new URL(speedyOfficeLocatorUrl).origin ||
           !frameWindow || !sender ||
           (sender !== frameWindow && sender.parent !== frameWindow)) return;
-      const normalizedOffice = normalizeSpeedyOffice(event.data);
+      const normalizedOffice = normalizeCourierOffice(event.data, "speedy");
 
       if (!normalizedOffice?.officeId) {
         return;
@@ -321,6 +121,7 @@ function RequestPageContent() {
       setCourierOfficeId(normalizedOffice.officeId);
       setCourierOfficeName(normalizedOffice.officeName);
       setCourierOfficeAddress(normalizedOffice.officeAddress);
+      if (normalizedOffice.officeCity) setCity(normalizedOffice.officeCity);
       setIsSpeedyLocatorOpen(false);
     }
 
@@ -379,6 +180,7 @@ function RequestPageContent() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitLock.current) return;
 
     setSubmitError("");
 
@@ -404,6 +206,7 @@ function RequestPageContent() {
       return;
     }
 
+    submitLock.current = true;
     setSubmitStatus("sending");
 
     try {
@@ -414,7 +217,7 @@ function RequestPageContent() {
         },
         body: JSON.stringify({
           product,
-          productSlug: productSlugFromUrl,
+          productSlug: linkedProductSlug(product, productFromUrl, productSlugFromUrl),
           name,
           phone: customerPhone,
           email: customerEmail,
@@ -449,6 +252,7 @@ function RequestPageContent() {
       setSubmitStatus("success");
       trackLead(result.orderNumber);
     } catch (error) {
+      submitLock.current = false;
       setSubmitStatus("error");
 
       setSubmitError(
@@ -460,6 +264,7 @@ function RequestPageContent() {
   }
 
   function startNewOrder() {
+    submitLock.current = false;
     setName("");
     setCustomerPhone("");
     setCustomerEmail("");
@@ -653,6 +458,9 @@ function RequestPageContent() {
                         required
                         disabled={isSending}
                       />
+                      {productSlugFromUrl && !linkedProductSlug(product, productFromUrl, productSlugFromUrl) && (
+                        <p className="mt-2 text-sm text-slate-600">Промененият продукт ще бъде изпратен като свободна заявка за уточняване.</p>
+                      )}
                     </div>
 
                     <div className="grid gap-5 md:grid-cols-2">
@@ -829,10 +637,10 @@ function RequestPageContent() {
                               </button>
                             </div>
 
-                            {courierOfficeName ? (
+                            {courierOfficeId ? (
                               <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-blue-900">
                                 <p className="font-bold">
-                                  {courierOfficeName}
+                                  {courierOfficeName || "Избран офис"}
                                 </p>
 
                                 {courierOfficeAddress && (
@@ -879,10 +687,10 @@ function RequestPageContent() {
                               </button>
                             </div>
 
-                            {courierOfficeName ? (
+                            {courierOfficeId ? (
                               <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-blue-900">
                                 <p className="font-bold">
-                                  {courierOfficeName}
+                                  {courierOfficeName || "Избран офис"}
                                 </p>
 
                                 {courierOfficeAddress && (
@@ -1184,6 +992,13 @@ function RequestPageContent() {
   );
 }
 
+function RequestPageFromUrl() {
+  const searchParams = useSearchParams();
+  const productFromUrl = searchParams.get("product") ?? "";
+  const productSlugFromUrl = searchParams.get("productSlug") ?? "";
+  return <RequestPageContent key={JSON.stringify([productFromUrl, productSlugFromUrl])} productFromUrl={productFromUrl} productSlugFromUrl={productSlugFromUrl} />;
+}
+
 export default function RequestPage() {
   return (
     <Suspense
@@ -1196,7 +1011,7 @@ export default function RequestPage() {
     </main>
       }
     >
-      <RequestPageContent />
+      <RequestPageFromUrl />
     </Suspense>
   );
 }
