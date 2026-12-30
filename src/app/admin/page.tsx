@@ -33,6 +33,7 @@ export default async function AdminDashboardPage() {
         <Link prefetch={false} href="/admin/products/new"><strong>Нов продукт</strong><small>Добавяне към каталога</small></Link>
         <Link prefetch={false} href="/admin/products/readiness"><strong>Проверка на каталога</strong><small>Непълни продукти и липсващи данни</small></Link>
         <Link prefetch={false} href="/admin/orders?status=new"><strong>Обработка на поръчки</strong><small>Преглед на новите заявки</small></Link>
+        <Link prefetch={false} href="/admin/merchant"><strong>Google Merchant Center</strong><small>Проверка на продуктовите данни преди интеграция</small></Link>
       </div></section>
     </div>
   </AdminShell>;
