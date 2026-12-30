@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import { trackLead } from "@/lib/analytics";
+import { trackMetaLead, type PublicProduct } from "@/lib/metaPixel";
 import { linkedProductSlug, normalizeCourierOffice } from "@/lib/order/requestPolicy";
 
 const phone = "+359884211761";
@@ -234,7 +235,7 @@ function RequestPageContent({productFromUrl, productSlugFromUrl}: {productFromUr
       });
 
       const result = (await response.json().catch(() => null)) as
-        | { success?: boolean; error?: string; orderNumber?: number | string }
+        | { success?: boolean; error?: string; orderNumber?: number | string; publicProduct?: PublicProduct | null }
         | null;
 
       if (!response.ok || !result?.success) {
@@ -251,6 +252,7 @@ function RequestPageContent({productFromUrl, productSlugFromUrl}: {productFromUr
       );
       setSubmitStatus("success");
       trackLead(result.orderNumber);
+      trackMetaLead(result.orderNumber, result.publicProduct);
     } catch (error) {
       submitLock.current = false;
       setSubmitStatus("error");

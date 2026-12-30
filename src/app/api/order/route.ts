@@ -202,7 +202,7 @@ async function createOrderRecord({
       payment_method: "to_confirm",
       customer_note: note || null,
       terms_version: "terms-2026-05-28",
-      privacy_version: "privacy-2026-12-27",
+      privacy_version: "privacy-2026-12-30",
     })
     .select("id, order_number")
     .single();
@@ -240,6 +240,7 @@ async function createOrderRecord({
     id: order.id as string,
     orderNumber: order.order_number as number,
     productName,
+    publicProduct: productRecord ? { name: productRecord.name, slug: productSlug } : null,
   };
 }
 
@@ -433,6 +434,7 @@ export async function POST(request: NextRequest) {
       id: emailId,
       orderId: orderRecord.id,
       orderNumber: orderRecord.orderNumber,
+      publicProduct: orderRecord.publicProduct,
       emailSent,
     });
   } catch (error) {

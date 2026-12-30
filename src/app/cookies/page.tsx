@@ -27,7 +27,7 @@ export default function CookiesPage() {
     <LegalPageLayout
       eyebrow="Правна информация"
       title="Политика за бисквитки"
-      updatedAt="28 декември 2026 г."
+      updatedAt="30 декември 2026 г."
       intro="Настоящата политика описва използването на бисквитки и сходни технологии в сайта на SKY MUSIC BG, както и начина, по който можете да управлявате своя избор."
     >
       <div className="space-y-10 text-sm leading-7 text-slate-700 md:text-base">
@@ -38,13 +38,12 @@ export default function CookiesPage() {
             </p>
 
             <h2 className="mt-4 text-xl font-bold text-[#10203a] md:text-2xl">
-              Аналитични бисквитки само по Ваш избор
+              Аналитични и маркетингови бисквитки по Ваш избор
             </h2>
 
             <p className="mt-4 leading-7 text-slate-700">
               Използваме Google Analytics 4 само ако разрешите аналитичните
-              бисквитки. При отказ Google Analytics не се зарежда. Не сме
-              активирали Google Ads conversion tracking или Meta Pixel.
+              бисквитки. Meta Pixel се използва само при отделно разрешение за маркетингови бисквитки. При отказ съответният инструмент не се зарежда. Google Ads conversion tracking не е активиран.
             </p>
 
             <p className="mt-4 leading-7 text-slate-700">
@@ -99,8 +98,8 @@ export default function CookiesPage() {
               },
               {
                 title: "Маркетингови / рекламни",
-                status: "Не се използват към момента",
-                text: "Инструменти за измерване на рекламни кампании или показване на персонализирани реклами, например Meta Pixel или Google Ads tracking.",
+                status: "Само със съгласие",
+                text: "Meta Pixel измерва рекламни кампании във Facebook и Instagram и може да подпомага персонализирането на реклами, като отчита посещения, разгледани публични продукти и успешни заявки на допустими страници.",
                 enabled: false,
               },
             ].map((item) => (
@@ -124,7 +123,7 @@ export default function CookiesPage() {
                         : "rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600"
                     }
                   >
-                    {item.enabled ? "Необходими" : item.title === "Аналитични" ? "По избор" : "Неактивни"}
+                    {item.enabled ? "Необходими" : (item.title === "Аналитични" || item.title === "Маркетингови / рекламни") ? "По избор" : "Неактивни"}
                   </span>
                 </div>
 
@@ -230,41 +229,18 @@ export default function CookiesPage() {
             Изборът Ви се запомня в локалното хранилище на браузъра за 180 дни.
             Можете да го промените или оттеглите чрез „Настройки за бисквитки“
             в долната част на всяка публична страница. При оттегляне спираме
-            измерването и премахваме достъпните аналитични бисквитки от сайта.
+            измерването на съответния инструмент и премахваме достъпните му бисквитки от сайта.
           </p>
         </section>
 
         <section className="space-y-5 border-t border-slate-200 pt-9">
-          <SectionTitle>6. Използвани аналитични технологии</SectionTitle>
+          <SectionTitle>6. Използвани аналитични и рекламни технологии</SectionTitle>
 
           <p>Доставчик: Google Ireland Limited. При съгласие Google Analytics може да зададе бисквитки _ga и _ga_NF7S1XK5SL за разграничаване на посещения и сесии. Срокът им е настроен до 180 дни. Локалното хранилище sky-music-analytics-consent-v1 запомня избора за 180 дни. Не изпращаме съдържание на формуляри и премахваме параметрите и фрагментите от URL адресите. </p>
           <p>Повече информация: <a className="font-bold text-[#174de9] underline" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">Как Google обработва данни от сайтове, които използват услугите му</a>.</p>
 
-          <p>
-            В бъдеще е възможно да добавим отделни инструменти за измерване на рекламни кампании, например Google Ads или Meta Pixel.
-          </p>
-
-          <p>
-            Преди активиране на технологии, за които се изисква съгласие, ще:
-          </p>
-
-          <div className="grid gap-3">
-            {[
-              "актуализираме настоящата политика;",
-              "опишем конкретните използвани инструменти и тяхната цел;",
-              "посочим начина и срока на използване на съответните технологии, когато е приложимо;",
-              "осигурим равностоен избор за приемане или отказ и лесна възможност за промяна или оттегляне на съгласието;",
-              "не активираме незадължителните технологии преди Вашия избор, когато се изисква предварително съгласие.",
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
-              >
-                <span className="mt-0.5 text-[#174de9]">•</span>
-                <p>{item}</p>
-              </div>
-            ))}
-          </div>
+          <p>Meta Pixel (Meta Platforms Ireland Limited) се зарежда само при изрично разрешение за маркетингови технологии. Meta може да получава IP адрес, браузър, адрес на посетената страница, източник на посещението, идентификатори на бисквитки и събития за измерване на ефективността и персонализиране на рекламите. Бисквитките _fbp и _fbc (ако са приложими) обичайно се използват до около 90 дни; действителният срок зависи от Meta и браузъра. Изборът се запомня отделно като sky-music-marketing-consent-v1 за 180 дни. Не изпращаме полета от формуляри или номера на заявки чрез нашите събития. Не използваме Conversions API или разширено съпоставяне.</p>
+          <p>Повече информация: <a className="font-bold text-[#174de9] underline" href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noreferrer">Политика за поверителност на Meta</a> и <a className="font-bold text-[#174de9] underline" href="https://www.facebook.com/privacy/policies/cookies/" target="_blank" rel="noreferrer">Политика за бисквитки на Meta</a>.</p>
         </section>
 
         <section className="space-y-5 border-t border-slate-200 pt-9">
