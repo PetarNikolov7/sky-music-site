@@ -17,6 +17,7 @@ const navItems = [
   { label: "Табло", href: "/admin", key: "dashboard" },
   { label: "Продукти", href: "/admin/products", key: "products" },
   { label: "Поръчки", href: "/admin/orders", key: "orders" },
+  { label: "Банери", href: "/admin/banners", key: "banners" },
 ] as const;
 
 export default function AdminShell({activePage,title,description,userEmail,displayName,children}: AdminShellProps) {

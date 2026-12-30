@@ -9,6 +9,8 @@ import SiteHeader from "@/components/SiteHeader";
 import BrandGrid from "@/components/BrandGrid";
 import BrandMarquee from "@/components/BrandMarquee";
 import { brandLogoIndex, brandLogoStyle } from "@/data/brandLogos";
+import "./managed-hero.css";
+import type { HeroSlide } from "@/lib/banners/bannerPolicy";
 import type { CatalogProduct, CatalogCategory } from "@/lib/catalog/supabaseCatalog";
 
 const departments = [
@@ -16,23 +18,18 @@ const departments = [
   ["Ударни", "drums"], ["Духови", "wind"], ["Микрофони", "microphones"],
   ["Студио", "studio"], ["Аксесоари", "accessories"],
 ];
-const slides = [
-  { image:"campaign-guitars.webp", title:"Акустични китари", category:"Струнни", link:"Разгледай китарите", dark:true, campaign:true },
-  { image:"campaign-keys.webp", title:"Пиана и синтезатори", category:"Клавишни", link:"Виж клавишните", dark:true, campaign:true },
-  { image:"mic.jpg", title:"Микрофони за запис", category:"Микрофони", link:"Виж микрофоните", dark:true, campaign:false },
-  { image:"campaign-sound.webp", title:"Професионално озвучаване", category:"Озвучаване", link:"Виж озвучаването", dark:true, campaign:true },
-];
 const categoryLink = (name:string, sub?:string) => "/products?" + new URLSearchParams({category:name,...(sub?{subcategory:sub}:{})}).toString();
 
-export default function Storefront({products,campaigns,categories,brands,searchProducts}:{products:CatalogProduct[],campaigns:CatalogProduct[],categories:CatalogCategory[],brands:string[],searchProducts:SearchProduct[]}) {
+export default function Storefront({products,campaigns,categories,brands,searchProducts,slides}:{products:CatalogProduct[],campaigns:CatalogProduct[],categories:CatalogCategory[],brands:string[],searchProducts:SearchProduct[],slides:HeroSlide[]}) {
   const [active,setActive] = useState(0);
   const [paused,setPaused] = useState(false);
   const [hovering,setHovering] = useState(false);
   useEffect(()=>{
-    if (paused || hovering || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (slides.length<2 || paused || hovering || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id=window.setInterval(()=>setActive(n=>(n+1)%slides.length),6500);
     return ()=>window.clearInterval(id);
-  },[paused,hovering,active]);
+  },[paused,hovering,active,slides.length]);
+  const activeIndex=active%slides.length;
 
   const featured=products;
   return <main className="storefront">
@@ -50,17 +47,17 @@ export default function Storefront({products,campaigns,categories,brands,searchP
       </nav>
     </div>
     <section className="store-hero" aria-label="Разгледай категориите" onMouseEnter={()=>setHovering(true)} onMouseLeave={()=>setHovering(false)} onFocus={()=>setHovering(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHovering(false)}}>
-      {slides.map((slide,i)=><div key={slide.image} className={"store-slide"+(slide.dark?" dark":"")+(slide.campaign?" campaign":"")+(i===active?" current":"")} aria-hidden={i!==active} inert={i!==active}>
-        <Image src={"/redesign/"+slide.image} fill sizes="100vw" alt="" preload={i===0} fetchPriority={i===0?undefined:"low"} className="store-hero-image"/>
+      {slides.map((slide,i)=><div key={slide.id} className={"store-slide"+(slide.dark?" dark":"")+(slide.campaign?" campaign":"")+(slide.image.startsWith("/redesign/")&&slide.title.length<=34?"":" managed-promo")+(i===activeIndex?" current":"")} aria-hidden={i!==activeIndex} inert={i!==activeIndex}>
+        <Image src={slide.image} fill sizes="100vw" alt="" preload={i===0} fetchPriority={i===0?undefined:"low"} className="store-hero-image"/>
         <div className="store-slide-copy">
           {i===0?<h1>{slide.title}</h1>:<h2>{slide.title}</h2>}
-          <Link prefetch={false} href={categoryLink(slide.category)}>{slide.link} <span aria-hidden>→</span></Link>
+          <Link prefetch={false} href={slide.href}>{slide.link} <span aria-hidden>→</span></Link>
         </div>
       </div>)}
-      <div className="store-slide-controls">
-        {slides.map((s,i)=><button type="button" key={s.image} aria-label={s.title} aria-pressed={i===active} onClick={()=>setActive(i)}><span/></button>)}
+      {slides.length>1&&<div className="store-slide-controls">
+        {slides.map((s,i)=><button type="button" key={s.id} aria-label={s.title} aria-pressed={i===activeIndex} onClick={()=>setActive(i)}><span/></button>)}
         <button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?"Пусни слайдовете":"Спри слайдовете"}>{paused?"▶":"Ⅱ"}</button>
-      </div>
+      </div>}
     </section>
     <BrandMarquee brands={brands}/>
     <div className="store-shell">

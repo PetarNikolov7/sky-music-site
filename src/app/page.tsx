@@ -5,6 +5,7 @@ import Storefront from "@/components/Storefront";
 import { getPublishedCatalogData } from "@/lib/catalog/supabaseCatalog";
 import { selectFeaturedProducts } from "@/lib/catalog/featuredProducts";
 import { searchProductSummary } from "@/lib/catalog/searchSuggestions";
+import { getHomepageBanners } from "@/lib/banners/publicBanners";
 import { selectCampaignProducts } from "@/lib/catalog/campaignProducts";
 
 // Render per request while allowing the explicit public data cache.
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
+  const slidesPromise=getHomepageBanners();
   let categories: Awaited<ReturnType<typeof getPublishedCatalogData>>["catalogCategories"] = [];
   let products: Awaited<ReturnType<typeof getPublishedCatalogData>>["products"] =
     [];
@@ -39,5 +41,5 @@ export default async function HomePage() {
   const campaignIds = new Set(campaigns.map(p => p.id));
   const featured = selectFeaturedProducts(products.filter(p => !campaignIds.has(p.id)));
   const brands = Array.from(new Set(products.map(p => p.brand).filter(Boolean))).sort((a,b) => a.localeCompare(b,"bg"));
-  return <><JsonLd data={storeStructuredData()}/><JsonLd data={websiteStructuredData()}/><Storefront products={featured} campaigns={campaigns} categories={categories} brands={brands} searchProducts={products.map(searchProductSummary)} /></>;
+  return <><JsonLd data={storeStructuredData()}/><JsonLd data={websiteStructuredData()}/><Storefront products={featured} campaigns={campaigns} categories={categories} brands={brands} searchProducts={products.map(searchProductSummary)} slides={await slidesPromise} /></>;
 }
