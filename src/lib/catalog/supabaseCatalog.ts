@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createClient as createAnonymousClient } from "@supabase/supabase-js";
-import { PUBLIC_CATALOG_CACHE_TAG } from "./cachePolicy";
+import { PUBLIC_CATALOG_CACHE_TAG, PUBLIC_CATALOG_REVALIDATE_SECONDS } from "./cachePolicy";
 import { createClient } from "@/lib/supabase/server";
 import { complementaryRules, selectComplementaryProducts } from "./complementaryProducts";
 
@@ -372,8 +372,8 @@ async function loadPublishedCatalogData(mode: "full" | "listing" | "home"): Prom
 // Failed queries throw rather than replacing the cache with an empty catalogue.
 const cachedPublicCatalog = unstable_cache(
   async (mode: "home" | "listing") => loadPublishedCatalogData(mode),
-  ["published-storefront-v1"],
-  { revalidate: 60, tags: [PUBLIC_CATALOG_CACHE_TAG] },
+  ["published-storefront-v2"],
+  { revalidate: PUBLIC_CATALOG_REVALIDATE_SECONDS, tags: [PUBLIC_CATALOG_CACHE_TAG] },
 );
 
 export const getPublishedCatalogData = cache(async (mode: "full" | "listing" | "home" = "full") =>
